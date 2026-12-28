@@ -21,16 +21,20 @@ mkdirSync("site/media", { recursive: true });
 // Icons, the picture for shared links and the files search engines ask for
 cpSync("src/static", "site", { recursive: true });
 
-/** Saves a script and returns its address. That changes with the content, so nobody gets an old script with a new page. */
+/** Goes behind an address and changes with the content, so nobody gets an old file with a new page. Browsers keep old tab icons for weeks. */
+const version = (content) => `?v=${createHash("sha256").update(content).digest("hex").slice(0, 8)}`;
+
+/** Saves a script and returns its address. */
 function script(name, js) {
     writeFileSync(`site/${name}`, js);
     console.log(`${name}: ${(gzipSync(js, { level: 9 }).length / 1024).toFixed(0)} KB gzipped`);
-    return `${name}?v=${createHash("sha256").update(js).digest("hex").slice(0, 8)}`;
+    return name + version(js);
 }
 
 const START = "mattley-landing-page.html";
 function page(file, html, css, script, js, preload = "") {
-    const full = html.replace("/*CSS*/", () => read(css));
+    const full = html.replace("/*CSS*/", () => read(css))
+        .replace(/href="((?:favicon|icon|apple-touch-icon)\.(?:ico|png))"/g, (_, name) => `href="${name}${version(readFileSync(`src/static/${name}`))}"`);
     writeFileSync(file, full
         .replace("<!--PRELOAD-->\n", "").replace("<!--HOME-->", START)
         .replace(MEDIA, (_, name, ext) => `data:${types[ext]};base64,${readFileSync(folder(ext) + name, "base64")}`)
