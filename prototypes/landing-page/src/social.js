@@ -2,7 +2,7 @@
 // and the same time, light and wave. The links themselves are normal <a> elements, their <svg> gives the shape.
 import { CHROME } from "../../logo-3d/src/chrome.js";
 import { finishProgram } from "../../logo-3d/src/logo3d.js";
-import { distanceFields } from "./lettering.js";
+import { distanceFields } from "./distance-fields.js";
 
 const ICON = 24; // the svg's viewBox
 const ROOM = 38; // with space around for turning
@@ -112,7 +112,6 @@ export const createSocial = (nav) => ({ fragment: FRAGMENT, draw: (gl, { canvas,
         for (const name of ["pointerleave", "blur", "pointercancel"]) link.addEventListener(name, off);
         return icon;
     });
-    nav.classList.add("is-chrome");
     let last = performance.now();
 
     return {

@@ -21,7 +21,6 @@ while IFS='|' read -r file name middle calm mix levels; do
         magick "$tmp/photo.png" -colorspace Gray -strip -define webp:method=6 -quality ${QUALITY:-58} "$out/$name.webp"
     ) &
 done <<'LIST'
-IMG_0017 copy.JPG|laughing|.50|1%
 com.apple.Foundation.NSItemProvider.CLylWa.JPEG|pointing|.5|1%
 united-2025-bildwerk89-00230.jpg|smoke|.45|2.2%|.62 .28 .10|5%,90%,0.80
 com.apple.Foundation.NSItemProvider.tJZETD.JPEG|looking-up|.42|1%

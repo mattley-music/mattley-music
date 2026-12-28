@@ -31,39 +31,42 @@ body{margin:0;background:#000}
 .lofi[hidden]{display:none!important}
 /* Keeps what lies on top readable, and keeps the club lights in the clips below the limit for safe flashing */
 .shade{position:absolute;inset:0;background:linear-gradient(#0000 62%,#000),#08080a8c}
+/* A still picture of the logo stands there at once. The live one takes over in the same pose. */
 .hero .logo{position:absolute;inset:0}
-.hero .logo canvas{display:block;cursor:grab;opacity:0;transition:opacity .7s}
+.hero .logo::before,.social a::before{content:"";position:absolute;inset:0;transition:visibility 0s .4s}
+.hero .logo::before{background:url("media/logo-wide.webp") center/contain no-repeat}
+.hero .logo canvas{position:relative;display:block;cursor:grab;opacity:0;transition:opacity .4s}
 .hero.is-ready .logo canvas{opacity:1}
+.hero.is-ready .logo::before,.hero.is-ready .social a::before{visibility:hidden}
 .hero .logo canvas:active{cursor:grabbing}
+.hero.is-static .logo canvas{display:none}
 /* On wide screens top right, on upright ones below the logo, where a thumb reaches them */
 .social{position:absolute;top:clamp(20px,2.8vw,44px);right:clamp(20px,3.2vw,56px);display:flex;gap:clamp(16px,1.7vw,30px)}
-.social a{display:block;width:clamp(44px,3.7vw,62px);aspect-ratio:1;border-radius:30%;-webkit-tap-highlight-color:transparent}
+.social a{position:relative;display:block;width:clamp(44px,3.7vw,62px);aspect-ratio:1;border-radius:30%;-webkit-tap-highlight-color:transparent}
 .social a:focus-visible{outline:3px solid #C08AE7;outline-offset:7px}
-.social svg{display:block;width:100%;height:100%;overflow:visible;fill:#e9e9ee;stroke-linecap:round;stroke-linejoin:round;transition:opacity .7s}
-.social [stroke-width]{fill:none;stroke:#e9e9ee}
-.social .cut{fill:#0b0b0d}
-.social .cut[stroke-width]{fill:none;stroke:#0b0b0d}
-/* Flat until the 3D picture is ready to show them */
-.hero.is-ready:not(.is-static) .is-chrome svg{opacity:0}
+/* Each icon has space around it in the picture: 38 units for an icon of 24 */
+.social a::before{inset:-29.167%;background:url("media/social.webp") 0/400% 100%}
+.social a:nth-child(2)::before{background-position-x:33.333%}
+.social a:nth-child(3)::before{background-position-x:66.667%}
+.social a:nth-child(4)::before{background-position-x:100%}
+.social svg{display:none}
 @media (max-aspect-ratio:1/1){
+.hero .logo::before{background-image:url("media/logo-tall.webp")}
 .social{top:auto;bottom:clamp(40px,9svh,96px);left:0;right:0;justify-content:center;gap:clamp(20px,6.5vw,44px)}
 .social a{width:clamp(46px,13vw,74px)}
 }
-/* No 3D available: the flat logo */
-.hero.is-static .logo{background:url("media/logo.svg") center/min(72vw,640px) no-repeat}
-.hero.is-static .logo canvas{display:none}
 /*CSS*/
 </style>
 </head>
 <body>
 <header class="hero">
-  <video class="lofi" poster="media/poster.jpg" muted loop playsinline preload="auto" aria-hidden="true">
+  <video class="lofi" poster="media/poster.jpg" muted loop playsinline preload="none" aria-hidden="true">
     <source src="media/background.webm" type='video/webm; codecs="av01.0.00M.08"'>
     <source src="media/background.mp4" type="video/mp4">
   </video>
   <div class="shade"></div>
   <div class="logo"><canvas aria-label="MATTLEY logo with a spinning platter" role="img"></canvas></div>
-  <!-- The svg paths also give the 3D shapes. Paths with the class "cut" are holes. -->
+  <!-- The svg paths give the 3D shapes. Paths with the class "cut" are holes. After a change, run prepare-stills.mjs. -->
   <nav class="social" aria-label="MATTLEY on other platforms">
     <a href="https://www.instagram.com/mattleymusic/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><path stroke-width="2.6" d="M8 2.6h8a5.4 5.4 0 0 1 5.4 5.4v8a5.4 5.4 0 0 1-5.4 5.4H8A5.4 5.4 0 0 1 2.6 16V8A5.4 5.4 0 0 1 8 2.6z"/><path stroke-width="2.3" d="M15.5 12a3.5 3.5 0 1 1-7 0a3.5 3.5 0 1 1 7 0z"/><path stroke-width="2.3" d="M16.95 7.05h.01"/></svg></a>
     <a href="https://soundcloud.com/mattleydj" target="_blank" rel="noopener" aria-label="SoundCloud"><svg viewBox="0 0 24 24" aria-hidden="true"><path stroke-width="1.6" d="M-.6 14v3.4M2.4 11.9v6.2M5.4 9.5v8.6M8.4 7.4v10.7"/><path d="M11.1 18.9V5.5A6.6 6.6 0 0 1 20.1 10.3A4.35 4.35 0 1 1 20.5 18.9z"/></svg></a>
@@ -110,7 +113,6 @@ body{margin:0;background:#000}
     <button class="digicam-next" type="button" aria-label="Next picture" disabled></button>
     <!-- One entry per picture, made with prepare-photos.sh. An empty <li></li> shows a blank. -->
     <ol class="digicam-photos">
-      <li><img src="media/laughing.webp" alt="MATTLEY laughing behind the decks, club lights above" width="960" height="720" loading="lazy"></li>
       <li><img src="media/pointing.webp" alt="An arm pointing across the decks towards the crowd" width="960" height="720" loading="lazy"></li>
       <li><img src="media/smoke.webp" alt="MATTLEY at the decks, light falling through smoke" width="960" height="720" loading="lazy"></li>
       <li><img src="media/looking-up.webp" alt="MATTLEY smiling into the camera while mixing" width="960" height="720" loading="lazy"></li>

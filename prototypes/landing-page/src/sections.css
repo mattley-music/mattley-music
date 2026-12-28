@@ -40,9 +40,13 @@
 /* The clip lies behind the 3D picture and fades into the black sections above and below */
 /* Phones hide their address bar while scrolling, which makes the screen taller. The player must still fill it then. */
 .discman .stage{height:100lvh;isolation:isolate}
+/* The open lid stands out above the section, over the black below the dates. Older browsers cut it off there. */
+.discman .stage{overflow:clip visible}
+.discman .stage>canvas:not(.lofi){position:absolute;left:0;pointer-events:none}
 .discman .lofi,.discman .shade{z-index:-1}
 .discman .lofi{object-position:35% 50%}
-.discman .shade{background:linear-gradient(#000,#0000 24% 74%,#000),#08080a7a}
+/* A little larger than the clip, whose edge would show as a thin line between two pixels */
+.discman .shade{inset:-2px 0;background:linear-gradient(#000 2px,#0000 24% 74%,#000 calc(100% - 2px)),#08080a7a}
 /* Always exactly as large as the disc on screen: --disc is its diameter, --hub that of the hole and clear plastic in the middle */
 .disc-content{position:absolute;width:var(--disc);height:var(--disc);transform:translate(-50%,-50%);border-radius:50%;opacity:0;transition:opacity .5s}
 .disc-content.is-on{opacity:1}

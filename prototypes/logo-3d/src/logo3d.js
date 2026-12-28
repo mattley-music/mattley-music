@@ -124,6 +124,19 @@ export function finishProgram(gl, program) {
     throw new Error([gl.getProgramInfoLog(program), ...gl.getAttachedShaders(program).map((s) => gl.getShaderInfoLog(s))].filter(Boolean).join("\n"));
 }
 
+/** Waits for the graphics chip without holding up the page, where the browser can tell. */
+async function compiled(gl, programs) {
+    const { COMPLETION_STATUS_KHR: DONE } = gl.getExtension("KHR_parallel_shader_compile") ?? {};
+    while (DONE && !gl.isContextLost() && !programs.every((p) => gl.getProgramParameter(p, DONE))) await new Promise((next) => setTimeout(next, 8));
+}
+
+/** The video's poster image, which the chrome reflects until the video plays. */
+async function posterOf(video) {
+    if (!video?.poster) return null;
+    const image = Object.assign(new Image(), { src: video.poster });
+    return image.decode().then(() => image, () => null);
+}
+
 function bindTexture(gl, unit) {
     gl.activeTexture(gl.TEXTURE0 + unit);
     gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
@@ -136,13 +149,15 @@ function bindTexture(gl, unit) {
  * The letters swell like water, the platter warps gently and turns around the vertical axis. Drag to spin it by hand.
  * Pass the background <video> and the chrome reflects it. `tint` is a coloured light in that reflection (#rrggbb).
  * `field` is the result of wordField(), if it has been worked out before.
+ * `rest` is how many ms it stays in its starting pose, so that it can take over from a still picture of itself.
  * `extra` draws more things into the same picture: { fragment, draw }, its shader and draw(gl, info), which returns { layout(ratio), draw({ time, hasVideo, still }) }.
  */
-export function createLogo3D(canvas, { video, tint = "#000000", extra, field = wordField() } = {}) {
+export async function createLogo3D(canvas, { video, tint = "#000000", extra, field = wordField(), rest = 0 } = {}) {
     const gl = canvas.getContext("webgl2", { alpha: true, antialias: false });
     if (!gl) throw new Error("WebGL 2 is not available");
     const program = startProgram(gl);
     const second = extra?.fragment && startProgram(gl, extra.fragment);
+    const [poster] = await Promise.all([posterOf(video), compiled(gl, second ? [program, second] : [program])]);
     gl.useProgram(finishProgram(gl, program));
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
@@ -155,6 +170,8 @@ export function createLogo3D(canvas, { video, tint = "#000000", extra, field = w
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, field.w, field.h, 0, gl.RED, gl.FLOAT, field.data);
     bindTexture(gl, 1); // stays bound, video frames go here
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+    if (poster) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, poster);
+    gl.uniform1f(u.uHasVideo, poster ? 1 : 0);
     gl.uniform1i(u.uLetters, 0);
     gl.uniform1i(u.uVideo, 1);
     gl.uniform2f(u.uField, field.width, field.height);
@@ -170,7 +187,7 @@ export function createLogo3D(canvas, { video, tint = "#000000", extra, field = w
     const base = () => (still.matches ? 0 : SPEED);
     let angle = 0;
     let time = 0;
-    let velocity = base();
+    let velocity = 0;
     let dragX = null;
     let lastMove = 0;
     let last = 0;
@@ -178,20 +195,21 @@ export function createLogo3D(canvas, { video, tint = "#000000", extra, field = w
     let frozen = false;
     let awake = true;
     let videoTime = -1;
+    let hasVideo = !!poster;
+    let begin = null;
 
     function draw() {
         if (video && video.readyState >= 2 && video.currentTime !== videoTime) {
             videoTime = video.currentTime;
             try {
                 gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, video);
-                gl.uniform1f(u.uHasVideo, 1);
+                hasVideo = true;
             } catch (error) {
                 // The logo must not stand still because a browser keeps its video to itself
                 console.warn("No video in the reflections:", error);
                 video = null;
-                videoTime = -1;
-                gl.uniform1f(u.uHasVideo, 0);
             }
+            gl.uniform1f(u.uHasVideo, hasVideo ? 1 : 0);
         }
         gl.uniform1f(u.uTime, time);
         const c = Math.cos(angle);
@@ -199,7 +217,7 @@ export function createLogo3D(canvas, { video, tint = "#000000", extra, field = w
         gl.uniformMatrix3fv(u.uTurn, false, [c, 0, s, 0, 1, 0, -s, 0, c]);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
         if (!also) return;
-        also.draw({ time, hasVideo: videoTime >= 0, still: still.matches });
+        also.draw({ time, hasVideo, still: still.matches });
         gl.useProgram(program);
         gl.viewport(0, 0, canvas.width, canvas.height);
     }
@@ -229,6 +247,8 @@ export function createLogo3D(canvas, { video, tint = "#000000", extra, field = w
         frame = requestAnimationFrame(loop); // first, so that one failed picture does not end the movement
         const dt = Math.min((now - last) / 1000, 0.05);
         last = now;
+        begin ??= now;
+        if (now - begin < rest) return draw();
         if (dragX === null) {
             velocity += (base() - velocity) * (1 - Math.exp(-1.6 * dt));
             angle += velocity * dt;

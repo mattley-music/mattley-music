@@ -11,15 +11,15 @@ let weak = false; // a test has shown that a lower resolution helps on this devi
 const LOWEST = 0.55;
 const middle = (list) => [...list].sort((a, b) => a - b)[list.length >> 1];
 
-/** `clear` lets what lies behind the canvas show through. `smooth` is for models with hard edges and costs a lot of graphics memory. `layout(size)` runs after every change of size, `step(dt, seconds)` before every picture. */
-export function createStage(section, { label, layout, step, clear = false, smooth = true }) {
+/** `clear` lets what lies behind the canvas show through. `smooth` is for models with hard edges and costs a lot of graphics memory. `layout(size)` runs after every change of size, `step(dt, seconds)` before every picture. `above(size)` gives the height in pixels that the canvas reaches out above its section. */
+export function createStage(section, { label, layout, step, above = () => 0, clear = false, smooth = true }) {
     const box = section.querySelector(".stage");
     const canvas = document.createElement("canvas");
     canvas.setAttribute("role", "img");
     canvas.setAttribute("aria-label", label);
     const renderer = new WebGLRenderer({ canvas, antialias: smooth, alpha: clear });
     box.prepend(canvas);
-    const size = { w: 1, h: 1 };
+    const size = { w: 1, h: 1, above: 0 };
     let quality = 1;
     let awake = true;
     let times = [];
@@ -29,8 +29,11 @@ export function createStage(section, { label, layout, step, clear = false, smoot
         const { clientWidth: w, clientHeight: h } = box;
         if (!w || !h || !awake) return;
         Object.assign(size, { w, h });
-        renderer.setPixelRatio(Math.min(devicePixelRatio, 2, Math.sqrt(4e6 / (w * h))) * quality);
-        renderer.setSize(w, h);
+        size.above = Math.ceil(above(size));
+        const full = h + size.above;
+        renderer.setPixelRatio(Math.min(devicePixelRatio, 2, Math.sqrt(4e6 / (w * full))) * quality);
+        renderer.setSize(w, full);
+        canvas.style.top = `${-size.above}px`;
         layout(size);
     }
 
@@ -110,7 +113,7 @@ export function createStage(section, { label, layout, step, clear = false, smoot
         /** Screen position of a point in the scene, in CSS pixels. Changes the vector it is given. */
         toScreen(v, camera) {
             v.project(camera);
-            return [((v.x + 1) / 2) * size.w, ((1 - v.y) / 2) * size.h];
+            return [((v.x + 1) / 2) * size.w, ((1 - v.y) / 2) * (size.h + size.above) - size.above];
         },
         destroy() {
             cancelAnimationFrame(frame);

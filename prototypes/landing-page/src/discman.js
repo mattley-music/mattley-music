@@ -29,7 +29,7 @@ export async function createDiscMan(section, { calm = 0.55 } = {}) {
     const player = new Group().add(...Object.values(parts));
     scene.add(player);
 
-    const stage = createStage(section, { label: "A portable CD player that comes together from five pieces, then opens with the disc visible", layout, step, clear: true });
+    const stage = createStage(section, { label: "A portable CD player that comes together from five pieces, then opens with the disc visible", layout, step, above, clear: true });
     const content = stage.box.querySelector(".disc-content");
     const buttons = ["back", "play", "next"].map((k) => section.querySelector(`.disc-${k}`));
     const keys = createKeys(stage, buttons, 0.14);
@@ -54,7 +54,27 @@ export async function createDiscMan(section, { calm = 0.55 } = {}) {
     let inView = true;
     let shownAt = 0;
 
-    function layout({ w, h }) {
+    /** The open lid stands out above the section. How far, so that it is not cut off when somebody scrolls back up. */
+    function above(size) {
+        frame(size);
+        camera.clearViewOffset();
+        aim(1);
+        const { swing } = parts.lid.userData;
+        swing.rotation.x = -LID.angle;
+        parts.lid.position.y = 0;
+        swing.updateWorldMatrix(true, true);
+        let top = 1;
+        for (let a = 0; a < 6.28; a += 0.2) for (const y of [2.1, 3.5]) {
+            top = Math.max(top, v.set(Math.cos(a) * 7, y, Math.sin(a) * 7).applyMatrix4(swing.children[0].matrixWorld).project(camera).y);
+        }
+        return ((top - 1) / 2) * size.h + (top > 1 ? 12 : 0);
+    }
+
+    function layout({ w, h, above }) {
+        camera.setViewOffset(w, h, 0, -above, w, h + above);
+    }
+
+    function frame({ w, h }) {
         wide = w / h > 1;
         camera.aspect = w / h;
         const tan = Math.tan((FOV / 2) * RAD);
@@ -225,7 +245,7 @@ export async function createDiscMan(section, { calm = 0.55 } = {}) {
         // Follow the scroll with a little weight, like something that has mass
         progress = still.matches ? 1 : progress + (target - progress) * (1 - Math.exp(-dt * 7));
         // Coming together is a reveal, seen once. From then on it stays open and ready to play, also when somebody scrolls back up.
-        if (progress > 0.995) opened = true;
+        if (progress > CONTENT) opened = true;
         // Spins up when the music starts and runs out slowly when it stops
         spin += ((music.state === "playing" ? 1 : 0) - spin) * (1 - Math.exp(-dt * 1.4));
         if (!still.matches) {
