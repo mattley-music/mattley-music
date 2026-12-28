@@ -171,9 +171,6 @@ function ellipse(x, w, y, h, from, to, steps) {
 /** A button like a drop of mercury. */
 export const bead = (r, y, h) => sweep(circle(48), ellipse(0, r, y, h, 0, Math.PI / 2, 12));
 
-/** A capsule standing on y. */
-export const pill = (r, length) => lathe([[0, 0], [r, 0, r * 0.98], [r, length, r * 0.98], [0, length]], 48);
-
 /** A tube along points that can be moved later: call the returned function with new points. */
 export function tube(count, radius, sides = 8) {
     const n = sides + 1;

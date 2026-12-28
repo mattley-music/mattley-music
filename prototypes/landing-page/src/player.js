@@ -2,6 +2,7 @@
 import { Group, PlaneGeometry, Shape } from "three";
 import { createDisplay } from "./display.js";
 import { bead, circle, cylinder, lathe, oval, Part, plate, polygon, sweep } from "./geometry.js";
+import { createHalo } from "./halos.js";
 import { discMaterial, screenMaterial } from "./look.js";
 import { DISC, HINGE, JACK, KEYS, LASER, LCD, LID, opening, STRIP_Z, WELL } from "./shapes.js";
 
@@ -58,8 +59,14 @@ function deck(m, s, display) {
         key.userData = { rest: KEY_Y, hit: r };
         return key;
     });
+    const halos = KEYS.map(({ x, r }) => {
+        const halo = createHalo(r, 0.42, { over: true });
+        halo.position.set(x, KEY_Y + 0.12, STRIP_Z);
+        return halo;
+    });
+    body.add(...halos);
     body.add(...keys);
-    body.userData = { keys, signs };
+    body.userData = { keys, signs, halos };
     return body;
 }
 

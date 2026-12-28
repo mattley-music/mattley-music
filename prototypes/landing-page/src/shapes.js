@@ -68,28 +68,6 @@ function lid(x, y, z) {
     return melt(d, limb(x, y, z, [-1.15, HINGE.y + 0.05, HINGE.z], [1.15, HINGE.y + 0.05, HINGE.z], 0.34), 0.7);
 }
 
-// ---- Headphones, lying flat with the pads facing up ----
-
-export const EAR = { x: 6.35, z: 1.5 };
-const BAND = { r: 6.5, z: -2.6 };
-
-/** Headband, stalks and shells are one piece: the band gets thinner towards the ears and swells again where it holds them. */
-function headband(x, y, z) {
-    const side = Math.abs(x);
-    const dz = z - BAND.z;
-    const thick = 0.27 + 0.12 * Math.max(0, -dz / Math.hypot(side, dz)) ** 2;
-    let d = (Math.hypot(dz < 0 ? Math.hypot(side, dz) - BAND.r : Math.hypot(side - BAND.r, dz), (y - 0.5) / 1.35) - thick) * 0.75;
-    d = melt(d, limb(side, y, z, [BAND.r, 0.5, BAND.z], [EAR.x + 0.05, 0.42, EAR.z - 1.9], 0.3, 0.38), 0.9);
-    const flat = Math.hypot(side - EAR.x, z - EAR.z);
-    d = melt(d, cushion(flat - 2.55, y - 0.3, 0.6 + 0.05 * Math.sin(x * 1.1 + z * 0.8), 0.95), 0.8);
-    return carve(d, cushion(flat - 1.9, y - 1.4, 0.75, 0.4), 0.3);
-}
-
-function pad(x, y, z) {
-    const r = Math.hypot(x, z);
-    return melt(ring(r - 1.45, y - 1, 0.7), cushion(r - 1.4, y - 0.95, 0.38, 0.3), 0.8);
-}
-
 // ---- Camera. It lies on its lens: y points from the lens to the display, z is down as seen by the person holding it ----
 
 /** The display lies this far from the middle of the camera's body. */
@@ -170,8 +148,6 @@ export const SURFACES = {
     splash: [splash, [-5.1, 0.6, -4.6], [4.2, 2.1, 6.9], 0.11],
     deck: [deck, [-7.3, 1.1, -7.5], [7.3, 3.1, 9.1], 0.095],
     lid: [lid, [-7.2, 1.9, -7.4], [7.2, 3.8, 7.2], 0.12],
-    headband: [headband, [-9.4, -0.6, -9.8], [9.4, 1.6, 4.5], 0.12],
-    pad: [pad, [-2.4, 0, -2.4], [2.4, 2, 2.4], 0.12],
     flash: [(x, y, z) => pebble(x, y, z, 2.2, 1.1, 0.24), [-1.3, -0.4, -0.8], [1.3, 0.4, 0.8], 0.07],
     wide: [camera(CAMERAS.wide), ...cameraBox(CAMERAS.wide)],
     tall: [camera(CAMERAS.tall), ...cameraBox(CAMERAS.tall)],

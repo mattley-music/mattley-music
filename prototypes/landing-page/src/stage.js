@@ -2,6 +2,15 @@
 import { WebGLRenderer } from "three";
 import { setTime } from "./look.js";
 
+/**
+ * Pictures that take longer than this (in ms) are too slow. An iPhone in Low Power Mode shows only 30 a second, however little
+ * there is to draw. Then a lower resolution helps nothing, and the limit moves up for all sections instead.
+ */
+let limit = 24;
+let weak = false; // a test has shown that a lower resolution helps on this device
+const LOWEST = 0.55;
+const middle = (list) => [...list].sort((a, b) => a - b)[list.length >> 1];
+
 /** `clear` lets what lies behind the canvas show through. `smooth` is for models with hard edges and costs a lot of graphics memory. `layout(size)` runs after every change of size, `step(dt, seconds)` before every picture. */
 export function createStage(section, { label, layout, step, clear = false, smooth = true }) {
     const box = section.querySelector(".stage");
@@ -13,7 +22,8 @@ export function createStage(section, { label, layout, step, clear = false, smoot
     const size = { w: 1, h: 1 };
     let quality = 1;
     let awake = true;
-    let slow = 0;
+    let times = [];
+    let test = null;
 
     function resize() {
         const { clientWidth: w, clientHeight: h } = box;
@@ -29,19 +39,40 @@ export function createStage(section, { label, layout, step, clear = false, smoot
     let seconds = 0;
     const loop = (now) => {
         frame = requestAnimationFrame(loop);
+        adapt(now - last);
         const dt = Math.min((now - last) / 1000, 0.05);
         last = now;
         seconds += dt;
         setTime(seconds);
         step(dt, seconds);
-        // Weak graphics chip: lower the resolution step by step until it runs smoothly
-        slow = Math.max(0, slow + (dt > 0.024 ? 1 : -1));
-        if (slow > 40 && quality > 0.55) {
-            quality *= 0.82;
-            slow = 0;
-            resize();
-        }
     };
+    const setQuality = (q) => {
+        quality = q;
+        times = [];
+        resize();
+    };
+    /** Weak graphics chip: a short test at the lowest resolution shows whether that helps. If so, it goes down step by step. */
+    function adapt(ms) {
+        times.push(ms);
+        if (test) {
+            // The first pictures after a change of size take longer
+            if (times.length < 18) return;
+            const helps = middle(times.slice(6)) < test.before * 0.85;
+            const { quality: from, before } = test;
+            test = null;
+            if (helps) weak = true;
+            else limit = before * 1.3;
+            return setQuality(helps ? Math.max(LOWEST, from * 0.82) : from);
+        }
+        if (times.length < 48) return;
+        const before = middle(times);
+        if (before > limit && quality > LOWEST) {
+            if (weak) return setQuality(Math.max(LOWEST, quality * 0.82));
+            test = { quality, before };
+            return setQuality(LOWEST);
+        }
+        times = [];
+    }
     const watch = new ResizeObserver(() => {
         if (!awake) return;
         resize();
@@ -52,6 +83,8 @@ export function createStage(section, { label, layout, step, clear = false, smoot
         if (!e.isIntersecting) {
             // A full-size canvas holds up to 200 MB of graphics memory. Several of them at once can make a browser give up on the page.
             awake = false;
+            if (test) quality = test.quality;
+            test = null;
             renderer.setSize(1, 1, false);
             return;
         }
@@ -61,6 +94,7 @@ export function createStage(section, { label, layout, step, clear = false, smoot
             step(0, seconds);
         }
         last = performance.now();
+        times = [];
         frame = requestAnimationFrame(loop);
     }, { rootMargin: "-1px" }); // the neighbour below the edge of the screen may rest too
 

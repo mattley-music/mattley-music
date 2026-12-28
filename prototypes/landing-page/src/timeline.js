@@ -7,7 +7,6 @@ export const LAYERS = [
     { part: "disc", gap: 4.4, from: 0.21, to: 0.38 },
     { part: "lid", gap: 4.8, from: 0.3, to: 0.48 },
 ];
-export const PLUG = { gap: 5.5, from: 0.42, to: 0.55 };
 export const LID = { from: 0.58, to: 0.8, angle: 1.72 };
 export const POWER = 0.36;
 export const PLAY = 0.48;
@@ -30,8 +29,8 @@ const START = [
 export const CAMERA = {
     wide: [
         ...START,
-        { p: 0.56, az: 27, el: 27, roll: 0, at: [4.6, 0.8, 1], fit: [34, 17.5] },
-        { p: 0.6, az: 25, el: 30, roll: 0, at: [4.2, 1.2, 1], fit: [33, 17.5] },
+        { p: 0.56, az: 27, el: 27, roll: 0, at: [0, 0.9, 0.6], fit: [20, 14.2] },
+        { p: 0.6, az: 25, el: 30, roll: 0, at: [0, 1, 1.1], fit: [20, 16.4] },
         { p: 0.82, az: 0, el: 90, roll: 0, at: [0, 2.2, -0.2], fit: [19, 19.4] },
         { p: 1, az: 0, el: 90, roll: 0, at: [0, 2.2, -0.2], fit: [19, 19] },
     ],

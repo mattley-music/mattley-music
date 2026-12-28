@@ -1,7 +1,7 @@
 // Builds the start page and the two legal pages, twice: as a website in site/, with its media as normal files, and as single
 // HTML files that carry everything inside and open without a server.
 import { build } from "esbuild";
-import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { wordField } from "../logo-3d/src/letter-field.js";
 import { packField } from "./src/field-pack.js";
@@ -16,6 +16,8 @@ const types = { webm: "video/webm", mp4: "video/mp4", jpg: "image/jpeg", svg: "i
 const folder = (ext) => ({ svg: "../../client/src/assets/img/", woff: "src/media/", json: "src/media/", webp: "src/media/" })[ext] ?? "../logo-3d/src/media/";
 rmSync("site", { recursive: true, force: true });
 mkdirSync("site/media", { recursive: true });
+// Icons, the picture for shared links and the files search engines ask for
+cpSync("src/static", "site", { recursive: true });
 
 const START = "mattley-landing-page.html";
 function page(file, html, css, script, js) {

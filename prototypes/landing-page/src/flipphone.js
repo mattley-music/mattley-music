@@ -1,5 +1,6 @@
 import { CanvasTexture, Group, PerspectiveCamera, Scene, Vector3 } from "three";
 import { createFlipPhoneModel } from "./flipphone-model.js";
+import { inTurn, isHot, lightHalos } from "./halos.js";
 import { createKeys } from "./keys.js";
 import { bulge, createMaterials } from "./look.js";
 import { PHONE } from "./shapes.js";
@@ -90,7 +91,7 @@ export async function createFlipPhone(section) {
     const scene = new Scene();
     const camera = new PerspectiveCamera(FOV, 1, 1, 200);
     const m = createMaterials({ dome: bulge(PHONE.w, PHONE.h) });
-    const { group, swing, upper, keys: models } = createFlipPhoneModel(m, surfaces, screen.texture);
+    const { group, swing, upper, keys: models, halos } = createFlipPhoneModel(m, surfaces, screen.texture);
     group.rotation.x = Math.PI / 2;
     const holder = new Group().add(group);
     scene.add(holder);
@@ -147,8 +148,10 @@ export async function createFlipPhone(section) {
         swing.rotation.x = Math.PI + (OPEN - Math.PI) * t + bounce;
         const open = p > 0.88;
         section.classList.toggle("is-open", open);
-        const active = links.findIndex((a, i) => a.matches(":hover, :focus-visible") || buttons[i].matches(":hover"));
+        const active = links.findIndex((a, i) => isHot(a, buttons[i]));
         screen.draw(span(p, 0.6, 0.82), active);
+        // The two take turns asking to be pressed
+        lightHalos(halos, seconds, { on: span(p, 0.75, 0.9), rest: () => 0.8, hot: (i) => i === active, calls: still.matches ? -1 : inTurn(2, seconds) });
         keys.place(models, camera, open);
         if (open) place();
         stage.render(scene, camera);

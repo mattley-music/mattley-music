@@ -11,9 +11,10 @@ const loadScript = (src) => new Promise((resolve, reject) => {
 
 /**
  * `box` is where SoundCloud's player lives. It only shows (class `is-needed`) in browsers that insist on a tap inside it.
+ * `allowed` says whether the visitor may load it right now, which is only so while the note about it can be read.
  * `onChange` runs when `state` changes: idle, loading, playing, paused or error.
  */
-export function createTrack(url, box, onChange) {
+export function createTrack(url, box, onChange, allowed) {
     const track = { state: "idle", position: 0, duration: 0, wave: null, toggle, seek, skip, close };
     let widget;
     let wanted = false; // should it be playing?
@@ -112,7 +113,10 @@ export function createTrack(url, box, onChange) {
         } catch {}
     }
 
+    const locked = () => !widget && track.state !== "loading" && !allowed();
+
     function toggle() {
+        if (locked()) return;
         wanted = !wanted;
         if (!widget && track.state !== "loading") return open();
         if (track.state === "loading" && !track.duration) return;
@@ -129,6 +133,7 @@ export function createTrack(url, box, onChange) {
 
     /** Jumps to a part of the track, 0 to 1. Starts it if it has never played. */
     function seek(part) {
+        if (locked()) return;
         start = part;
         if (track.duration) {
             start = null;

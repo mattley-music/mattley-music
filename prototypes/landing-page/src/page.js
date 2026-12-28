@@ -12,7 +12,7 @@ import { prepareSurfaces } from "./surfaces.js";
 const video = document.querySelector(".hero video");
 const clips = [...document.querySelectorAll("video.lofi")];
 // Worked out in the background while the logo starts, in the order they are needed
-prepareSurfaces(["bottom", "slate", "splash", "deck", "lid", "headband", "pad", innerWidth / innerHeight > 0.95 ? "wide" : "tall", "flash", "phoneBody", "phoneLid"]);
+prepareSurfaces(["bottom", "slate", "splash", "deck", "lid", innerWidth / innerHeight > 0.95 ? "wide" : "tall", "flash", "phoneBody", "phoneLid"]);
 await ownClips(clips).catch(console.warn);
 /** Without 3D, a section shows its plain version from the style sheet. */
 const build = async (section, make) => {

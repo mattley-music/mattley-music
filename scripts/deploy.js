@@ -10,7 +10,7 @@ import fs from "fs";
         await execa("git", ["checkout", "--orphan", "gh-pages"]);
         console.log("Building...");
         await execa("npm", ["run", "build"]);
-        const folderName = fs.existsSync("dist") ? "dist" : "build";
+        const folderName = "prototypes/landing-page/site";
 
         // Add CNAME file
         fs.writeFile(`${folderName}/CNAME`, "mattleymusic.de", async () => {

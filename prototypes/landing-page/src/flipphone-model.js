@@ -2,6 +2,7 @@
 // y points to the person holding it, x is right, z is down.
 import { CanvasTexture, Group, Mesh, MeshBasicMaterial, PlaneGeometry } from "three";
 import { bead, Part, plate, roundRect } from "./geometry.js";
+import { createHalo } from "./halos.js";
 import { screenMaterial } from "./look.js";
 import { PHONE } from "./shapes.js";
 
@@ -67,6 +68,12 @@ export function createFlipPhoneModel(m, s, picture) {
         return k;
     });
 
+    const halos = keys.map(({ position }) => {
+        const halo = createHalo(side.r, 0.36, { fine: 0.85, over: true });
+        halo.position.set(position.x, face + 0.1, side.z);
+        return halo;
+    });
+
     const top = new Part().add(m.chrome, s.phoneLid);
     top.add(m.black, plate(roundRect(screen.w + 0.1, screen.h + 0.1, 0.5), lidFace - 0.2, lidFace - 0.1, 0.02), { z: screen.z });
     top.add(screenMaterial(picture), new PlaneGeometry(screen.w - 0.3, screen.h - 0.3).rotateX(FLAT), { y: lidFace - 0.085, z: screen.z });
@@ -80,7 +87,7 @@ export function createFlipPhoneModel(m, s, picture) {
     const swing = new Group().add(upper);
     swing.position.set(0, hinge.y, 0);
 
-    const base = new Group().add(lower, signs, ...keys);
+    const base = new Group().add(lower, signs, ...keys, ...halos);
     base.position.z = -hinge.z;
-    return { group: new Group().add(base, swing), swing, upper, keys };
+    return { group: new Group().add(base, swing), swing, upper, keys, halos };
 }

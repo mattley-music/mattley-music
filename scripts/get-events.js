@@ -83,9 +83,9 @@ jwtClient.authorize(function (err) {
         const jsonOutput = JSON.stringify(formattedEvents, null, 2);
 
         // Write the JSON output to a file. An empty list is written too, otherwise the last event would stay online forever.
-        const targetDir = "../gh-pages/assets/data";
+        const targetDir = "../gh-pages/media";
         if (!fs.existsSync(targetDir)) fs.mkdirSync(targetDir, { recursive: true });
-        fs.writeFileSync(`${targetDir}/upcoming-events.json`, jsonOutput);
+        fs.writeFileSync(`${targetDir}/dates.json`, jsonOutput);
         void pushEventFile();
     });
 });

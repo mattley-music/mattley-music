@@ -6,7 +6,7 @@
     "type": "module",
     "scripts": {
         "postinstall": "cd client && npm i",
-        "build": "cd client && npm run build",
+        "build": "cd prototypes/landing-page && npm ci && (npm run dates || echo 'No answer from the calendar, using the saved dates') && npm run build",
         "deploy": "node scripts/deploy.js",
         "test": "echo \"Error: no test specified\" && exit 1"
     },

@@ -2,6 +2,7 @@
 // y points from the lens to the display, x is right, z is down as seen by the person holding it.
 import { Group, PlaneGeometry } from "three";
 import { bead, lathe, Part, plate, polygon, roundRect } from "./geometry.js";
+import { createHalo } from "./halos.js";
 import { screenMaterial } from "./look.js";
 import { CAMERAS, DEPTH } from "./shapes.js";
 
@@ -45,5 +46,10 @@ export function createDigicamModel(m, kind, s, picture) {
         key.userData = { rest: SURFACE, hit: size };
         return key;
     });
-    return { group: new Group().add(body, pad.build("pad"), ...keys), keys };
+    const halos = keys.map(({ position }) => {
+        const halo = createHalo(size, size * 0.42, { fine: size * 0.95 });
+        halo.position.set(position.x, SURFACE + 0.03, pz);
+        return halo;
+    });
+    return { group: new Group().add(body, pad.build("pad"), ...keys, ...halos), keys, halos };
 }

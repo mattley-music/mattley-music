@@ -1,6 +1,7 @@
 import { Group, PerspectiveCamera, Scene } from "three";
 import { createDigicamModel } from "./digicam-model.js";
 import { bulge, createMaterials } from "./look.js";
+import { isHot, lightHalos } from "./halos.js";
 import { createKeys } from "./keys.js";
 import { CAMERAS } from "./shapes.js";
 import { createStage } from "./stage.js";
@@ -41,6 +42,7 @@ export async function createDigicam(section) {
     const sway = { x: 0, y: 0 };
     let model;
     let turn = 0;
+    let used = false;
 
     const kindFor = (w, h) => (w / h > 0.95 ? "wide" : "tall");
     async function prepare(kind) {
@@ -69,6 +71,7 @@ export async function createDigicam(section) {
     }
 
     function flip(side) {
+        used = true;
         keys.press(side < 0 ? 0 : 1);
         viewer.turn(side);
         const alt = list[viewer.index].querySelector("img")?.alt;
@@ -82,6 +85,8 @@ export async function createDigicam(section) {
         holder.rotation.set(sway.y * 0.05 * t + 0.1 * (1 - t) + calm * 0.012 * Math.sin(seconds * 0.9), Math.PI * 1.12 * (1 - t) + sway.x * 0.07 * t + calm * 0.02 * Math.sin(seconds * 0.6), calm * 0.006 * Math.sin(seconds * 0.7));
         holder.position.set(0, calm * 0.05 * Math.sin(seconds * 1.1) - 0.15 - 0.15 * t, 0);
         holder.scale.setScalar(1 - 0.07 * (1 - t) - 0.18 * Math.sin(Math.PI * clamp(p * 1.05)));
+        // Until the first picture has been turned, "next" asks to be pressed
+        lightHalos(model.halos, seconds, { on: span(p, 0.8, 0.95), rest: () => 0.8, hot: (i) => isHot(buttons[i]), calls: used || still.matches ? -1 : 1 });
         keys.place(model.keys, camera, p > 0.93);
         stage.render(scene, camera);
     }

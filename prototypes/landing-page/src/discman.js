@@ -1,17 +1,18 @@
 import { Euler, Group, OrthographicCamera, PerspectiveCamera, Scene, Vector3, WebGLRenderTarget } from "three";
-import { bezier, createHeadphones } from "./headphones.js";
+import { isHot, lightHalos } from "./halos.js";
 import { createKeys } from "./keys.js";
 import { bulge, createMaterials } from "./look.js";
 import { createPlayer } from "./player.js";
 import { createRing } from "./ring.js";
-import { DISC, JACK } from "./shapes.js";
+import { DISC } from "./shapes.js";
 import { createTrack } from "./soundcloud.js";
 import { createStage } from "./stage.js";
 import { loadSurfaces } from "./surfaces.js";
-import { CAMERA, CONTENT, ease, frameStack, LAYERS, LID, lifts, PLAY, PLUG, POWER, span, track } from "./timeline.js";
+import { CAMERA, CONTENT, ease, frameStack, LAYERS, LID, lifts, PLAY, POWER, span, track } from "./timeline.js";
 
 const FOV = 22;
 const RAD = Math.PI / 180;
+const FADE = 500; // ms until the note is fully visible, as in sections.css
 const LAMPS = [[-10, 24, 16], [18, 20, 4], [2, 26, -22]];
 
 /**
@@ -20,37 +21,38 @@ const LAMPS = [[-10, 24, 16], [18, 20, 4], [2, 26, -22]];
  * `calm` (0 to 1) says how far the disc's reflections step back at the end, so that content on it stays readable.
  */
 export async function createDiscMan(section, { calm = 0.55 } = {}) {
-    const surfaces = await loadSurfaces(["bottom", "slate", "splash", "deck", "lid", "headband", "pad"]);
+    const surfaces = await loadSurfaces(["bottom", "slate", "splash", "deck", "lid"]);
     const scene = new Scene();
     const camera = new PerspectiveCamera(FOV, 1, 1, 400);
     const m = createMaterials({ dome: bulge(13.8, 15.6), face: 0.85 });
     const { parts, display, shine } = createPlayer(m, surfaces);
     const player = new Group().add(...Object.values(parts));
-    const phones = createHeadphones(m, surfaces);
-    scene.add(player, phones.group);
+    scene.add(player);
 
     const stage = createStage(section, { label: "A portable CD player that comes together from five pieces, then opens with the disc visible", layout, step, clear: true });
     const content = stage.box.querySelector(".disc-content");
     const buttons = ["back", "play", "next"].map((k) => section.querySelector(`.disc-${k}`));
     const keys = createKeys(stage, buttons, 0.14);
     const link = content.querySelector(".disc-track");
-    const music = createTrack(link.dataset.track || link.href, content.querySelector(".disc-soundcloud"), showState);
+    const music = createTrack(link.dataset.track || link.href, content.querySelector(".disc-soundcloud"), showState, noticed);
     const ring = createRing(content, link, music);
     parts.disc.add(ring.mesh);
     const mini = section.querySelector(".disc-mini");
     const note = section.querySelector(".disc-note");
-    const { signs } = parts.deck.userData;
+    const ask = note.querySelector(".disc-ask");
+    const { signs, halos } = parts.deck.userData;
     const still = matchMedia("(prefers-reduced-motion: reduce)");
     const v = new Vector3();
-    const apart = new Vector3();
     const euler = new Euler(0, 0, 0, "YXZ");
     let view;
     let wide = true;
     let progress = 0;
+    let opened = false;
     let angle = 0;
     let spin = 0; // 0 stands still, 1 is full speed
     let sweep = 0;
     let inView = true;
+    let shownAt = 0;
 
     function layout({ w, h }) {
         wide = w / h > 1;
@@ -61,16 +63,6 @@ export async function createDiscMan(section, { calm = 0.55 } = {}) {
         }));
         const on = (f) => track(stops.map((s) => s.p), stops.map(f));
         view = { az: on((s) => s.az), el: on((s) => s.el), roll: on((s) => s.roll), x: on((s) => s.at[0]), y: on((s) => s.at[1]), z: on((s) => s.at[2]), d: on((s) => s.d) };
-        // Upright screens have no room beside the player: there it comes without the headphones
-        phones.group.visible = wide;
-        if (!wide) return;
-        phones.lying.position.set(16.4, 0, -1.2);
-        phones.lying.rotation.y = 0.16;
-        // While the stack is apart they wait in the free corner of the picture
-        aim(0);
-        const half = tan * stops[0].d;
-        apart.set(Math.min(half * camera.aspect * 0.66, half * camera.aspect - 7), half * -0.54, 0);
-        apart.applyQuaternion(camera.quaternion).add(v.fromArray(stops[0].at)).sub(phones.lying.position);
     }
 
     function aim(p) {
@@ -82,17 +74,6 @@ export async function createDiscMan(section, { calm = 0.55 } = {}) {
         camera.far = d * 2.5;
         camera.updateProjectionMatrix();
         camera.updateMatrixWorld();
-    }
-
-    function posePhones(p) {
-        phones.group.position.copy(apart).multiplyScalar(1 - ease(span(p, 0.12, 0.46)));
-        const x = JACK.x - 1.36 + PLUG.gap * (1 - ease(span(p, PLUG.from, PLUG.to)));
-        phones.plug.position.set(x, JACK.y, JACK.z);
-        const from = [x + 2.6, JACK.y, JACK.z];
-        phones.lying.updateMatrix();
-        const at = (z) => v.set(phones.SPLIT[0], phones.SPLIT[1], phones.SPLIT[2] + z).applyMatrix4(phones.lying.matrix).toArray();
-        const [end, lead] = [at(0.4), at(9)];
-        phones.main.update((t) => bezier(from, [from[0] + 7, -0.4, from[2] + 1], lead, end, t));
     }
 
     function pose(p, seconds) {
@@ -112,7 +93,7 @@ export async function createDiscMan(section, { calm = 0.55 } = {}) {
         parts.lid.userData.swing.rotation.x = -LID.angle * ease(span(p, LID.from, LID.to));
         m.glow.uniforms.uGlow.value = span(p, POWER - 0.12, POWER);
 
-        if (wide) posePhones(p);
+        lightKeys(p, seconds);
         // Like the real thing, it reads the disc before it plays: that is when SoundCloud loads
         const blink = still.matches || seconds % 1.2 < 0.75;
         if (p < POWER) display.draw({ on: false });
@@ -122,6 +103,12 @@ export async function createDiscMan(section, { calm = 0.55 } = {}) {
             const text = ring.hold === null && music.state === "paused" && !blink ? "" : clock();
             display.draw({ on: true, track: "01", text, sign: music.state === "playing" ? "play" : music.state === "paused" ? "pause" : blink && "play", battery: 3 });
         }
+    }
+
+    /** The light around the keys is on when they can be pressed. Until music plays, play asks to be pressed. */
+    function lightKeys(p, seconds) {
+        const waits = music.state !== "playing" && !still.matches;
+        lightHalos(halos, seconds, { on: ready(p) ? 1 : 0, rest: (i) => (i === 1 ? 1 : 0.62), hot: (i) => isHot(buttons[i]), calls: waits ? 1 : -1 });
     }
 
     const two = (n) => String(n).padStart(2, "0");
@@ -140,16 +127,14 @@ export async function createDiscMan(section, { calm = 0.55 } = {}) {
             b.setAttribute("aria-label", on ? "Pause" : "Play");
             b.classList.toggle("is-playing", on);
         }
-        const connected = on || state === "paused";
-        note.querySelector(".disc-ask").hidden = connected;
-        note.querySelector(".disc-connected").hidden = !connected;
+        ask.hidden = connected();
+        note.querySelector(".disc-connected").hidden = !connected();
         showMini();
     }
 
     /** The music goes on while the visitor scrolls on. Then a small copy of the play key stays in the corner. */
     function showMini() {
-        const started = music.state !== "idle" && music.state !== "error";
-        mini.hidden = !started || (inView && progress > PLAY);
+        mini.hidden = !connected() || (inView && progress > PLAY);
     }
 
     /** Takes a picture of the play key for that copy, so it is made of the same metal. */
@@ -183,7 +168,6 @@ export async function createDiscMan(section, { calm = 0.55 } = {}) {
     function draw(p, seconds) {
         aim(p);
         pose(p, seconds);
-        keys.place(parts.deck.userData.keys, camera, p > PLAY);
         const quiet = 1 - calm * ease(span(p, 0.5, 0.7));
         // A disc looks the same from every side, so what shows its spin is the light running around on it
         shine.uColour.value = quiet * (0.8 + 0.5 * spin);
@@ -192,6 +176,7 @@ export async function createDiscMan(section, { calm = 0.55 } = {}) {
         LAMPS.forEach(([x, y, z], i) => shine.uLamps.value[i].set(x * c - z * s, y + parts.disc.position.y, x * s + z * c));
         stage.render(scene, camera);
         if (content) place(p);
+        keys.place(parts.deck.userData.keys, camera, ready(p));
     }
 
     /** Keeps the content area exactly on the disc and hands its size to CSS. */
@@ -216,17 +201,31 @@ export async function createDiscMan(section, { calm = 0.55 } = {}) {
             content.inert = !shown;
             note.classList.toggle("is-on", shown);
             note.inert = !shown;
+            shownAt = performance.now();
         }
     }
+
+    /** Whether the note about SoundCloud can be read right now. Coming back from below, the keys appear before a note on the lid does. */
+    function noticed() {
+        if (!note.classList.contains("is-on") || performance.now() - shownAt < FADE) return false;
+        const { top, bottom, height } = ask.getBoundingClientRect();
+        return height > 0 && top > -2 && bottom < innerHeight + 2;
+    }
+
+    /** Pressing a key is the consent to load SoundCloud. So until that has happened, they only work while the note can be read. */
+    const connected = () => music.state !== "idle" && music.state !== "error";
+    const ready = (p) => (connected() ? p > PLAY : noticed());
 
     function step(dt, seconds) {
         // Without motion the section is one screen high and shows the finished player
         const r = section.getBoundingClientRect();
         const h = stage.box.clientHeight;
         // It starts to come together just before the section has fully slid in
-        const target = still.matches ? 1 : span(-r.top, -h * 0.15, Math.max(1, r.height - h));
+        const target = still.matches || opened ? 1 : span(-r.top, -h * 0.15, Math.max(1, r.height - h));
         // Follow the scroll with a little weight, like something that has mass
         progress = still.matches ? 1 : progress + (target - progress) * (1 - Math.exp(-dt * 7));
+        // Coming together is a reveal, seen once. From then on it stays open and ready to play, also when somebody scrolls back up.
+        if (progress > 0.995) opened = true;
         // Spins up when the music starts and runs out slowly when it stops
         spin += ((music.state === "playing" ? 1 : 0) - spin) * (1 - Math.exp(-dt * 1.4));
         if (!still.matches) {
@@ -253,8 +252,6 @@ export async function createDiscMan(section, { calm = 0.55 } = {}) {
         inView = e.isIntersecting;
         showMini();
     }, { threshold: 0.45 }).observe(stage.box);
-    const links = document.querySelector(".social");
-    if (links) new IntersectionObserver((all) => mini.classList.toggle("is-up", all.at(-1).isIntersecting)).observe(links);
     showState(music);
     paintMini();
 

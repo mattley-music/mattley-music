@@ -38,7 +38,7 @@
 /* The height sets how much scrolling the assembly takes: everything above 100vh */
 .discman{position:relative;height:200vh;background:#000;color:#fff}
 /* The clip lies behind the 3D picture and fades into the black sections above and below */
-/* Phones hide their address bar while scrolling, which makes the screen taller. The headphone cable must still reach the lower edge then. */
+/* Phones hide their address bar while scrolling, which makes the screen taller. The player must still fill it then. */
 .discman .stage{height:100lvh;isolation:isolate}
 .discman .lofi,.discman .shade{z-index:-1}
 .discman .lofi{object-position:35% 50%}
@@ -62,14 +62,6 @@
 /* Stays in the corner while music plays and the player is out of view. Its metal is a picture of the real play key. */
 .disc-mini{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));z-index:5;width:60px;height:60px;padding:0;border:0;border-radius:50%;background:#aaa center/100%;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .disc-mini[hidden]{display:none}
-/* On upright screens the links stand at the bottom of the first screen. While they are in view it waits in the free corner above. */
-@media (max-aspect-ratio:1/1){
-.disc-mini{animation:mini-down .35s}
-.disc-mini.is-up{top:max(18px,env(safe-area-inset-top));bottom:auto;animation-name:mini-up}
-}
-@keyframes mini-down{from{opacity:0;scale:.6}}
-@keyframes mini-up{from{opacity:0;scale:.6}}
-@media (prefers-reduced-motion:reduce){.disc-mini{animation:none}}
 .disc-mini::before{content:"";position:absolute;inset:0;margin:auto;width:20px;height:22px;background:#04030a;clip-path:polygon(12% 0,100% 50%,12% 100%)}
 .disc-mini.is-playing::before{clip-path:polygon(0 0,34% 0,34% 100%,66% 100%,66% 0,100% 0,100% 100%,0 100%)}
 @media (prefers-reduced-motion:reduce){.discman{height:100lvh}}

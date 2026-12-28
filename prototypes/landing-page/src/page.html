@@ -3,7 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MATTLEY landing page</title>
+<title>MATTLEY</title>
+<meta name="description" content="Dates, music, contact.">
+<link rel="canonical" href="https://mattleymusic.de/">
+<!-- What messengers and social networks show when somebody shares the link -->
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mattleymusic.de/">
+<meta property="og:title" content="MATTLEY">
+<meta property="og:description" content="Dates, music, contact.">
+<meta property="og:image" content="https://mattleymusic.de/preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The MATTLEY logo in liquid chrome">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="icon.png" type="image/png" sizes="96x96">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#000000">
 <!--PRELOAD-->
 <style>
 @font-face{font-family:Poppins;font-weight:600;font-display:swap;src:url("media/poppins.woff") format("woff")}
@@ -56,7 +72,7 @@ body{margin:0;background:#000}
     <a href="https://open.spotify.com/playlist/701roJgWElkZGGS5uAeFfo" target="_blank" rel="noopener" aria-label="Spotify"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.3 12a11.3 11.3 0 1 1-22.6 0a11.3 11.3 0 1 1 22.6 0z"/><path class="cut" stroke-width="2.3" d="M5.6 8.6Q12.4 6.5 18.7 9.9"/><path class="cut" stroke-width="2" d="M6.3 12.6Q12.2 10.9 17.4 13.7"/><path class="cut" stroke-width="1.7" d="M6.9 16.2Q11.9 14.9 16.1 17.1"/></svg></a>
   </nav>
 </header>
-<!-- data-src: the dates from the Google Calendar, saved by scripts/get-events.js. In this draft, npm run dates fetches them. -->
+<!-- data-src: the dates from the Google Calendar, saved by npm run dates when the site is built, and by scripts/get-events.js every night after that. -->
 <section class="dates" data-src="media/dates.json" data-lang="en-GB" aria-labelledby="dates-title">
   <div class="stage">
     <h2 id="dates-title">Upcoming dates</h2>
@@ -95,16 +111,12 @@ body{margin:0;background:#000}
     <!-- One entry per picture, made with prepare-photos.sh. An empty <li></li> shows a blank. -->
     <ol class="digicam-photos">
       <li><img src="media/laughing.webp" alt="MATTLEY laughing behind the decks, club lights above" width="960" height="720" loading="lazy"></li>
-      <li><img src="media/backlight.webp" alt="MATTLEY from behind at the decks, a bright light ahead" width="960" height="720" loading="lazy"></li>
       <li><img src="media/pointing.webp" alt="An arm pointing across the decks towards the crowd" width="960" height="720" loading="lazy"></li>
       <li><img src="media/smoke.webp" alt="MATTLEY at the decks, light falling through smoke" width="960" height="720" loading="lazy"></li>
-      <li><img src="media/from-behind.webp" alt="MATTLEY adjusting the headphones in front of a crowd, seen from behind" width="960" height="720" loading="lazy"></li>
       <li><img src="media/looking-up.webp" alt="MATTLEY smiling into the camera while mixing" width="960" height="720" loading="lazy"></li>
       <li><img src="media/open-air.webp" alt="An open-air stage with light tubes set out like sun rays, the crowd in front" width="960" height="720" loading="lazy"></li>
       <li><img src="media/crowd-lights.webp" alt="A dark room, the crowd in front of two light tubes" width="960" height="720" loading="lazy"></li>
       <li><img src="media/portrait.webp" alt="Portrait of MATTLEY in a white T-shirt" width="960" height="720" loading="lazy"></li>
-      <li><img src="media/close-up.webp" alt="Close-up of MATTLEY looking down at the decks" width="960" height="720" loading="lazy"></li>
-      <li><img src="media/stage.webp" alt="MATTLEY on stage from behind, spotlights ahead" width="960" height="720" loading="lazy"></li>
     </ol>
     <p class="digicam-status" role="status"></p>
   </div>

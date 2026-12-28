@@ -76,8 +76,6 @@ export function createMaterials({ dome, face = 0 }) {
         chrome: chrome("0.", { dome, face }),
         /** Small round parts, like the logo's letters. */
         bead: chrome("1."),
-        /** Cables. */
-        thread: chrome(".6"),
         /** Gloss black: the same lights, but only the brightest ones show. */
         black: material(`void main() {
             vec3 n = liquid(), rd = normalize(vView);
@@ -93,6 +91,30 @@ export function createMaterials({ dome, face = 0 }) {
             gl_FragColor = vec4(shade(n, rd, 1.) * (.07 + .5 * edge), .34);
         }`, { dome, transparent: true, depthWrite: false, side: DoubleSide, blending: CustomBlending, blendEquation: AddEquation, blendSrc: OneFactor, blendDst: OneMinusSrcAlphaFactor }),
     };
+}
+
+/**
+ * A ring of light in a dark groove around a key of radius `r`, like the backlit keys of the time: it says "press me".
+ * `uLit` is its brightness from 0 (off) to 1, a little more when pointed at. `uWave` from 0 to 1 sends a second ring outwards.
+ * For a flat square with sides of 2 (r + room). `fine` makes the lines thinner than on the Disc Man.
+ * `over` draws it on top of everything, for places where the metal swells up and would cut the ring.
+ */
+export function haloMaterial(r, room, { fine = 1, over = false } = {}) {
+    const reach = (room / fine).toFixed(3), half = (room / fine * 0.5).toFixed(3), away = (room / fine * 0.72).toFixed(3);
+    const extra = { uLit: { value: 0 }, uWave: { value: 0 } };
+    const m = material(`uniform float uLit, uWave;
+void main() {
+    float far = length(vUv2 - .5) * ${((2 * (r + room)) / fine).toFixed(3)}, d = far - ${(r / fine + 0.05).toFixed(3)}, soft = fwidth(far);
+    float groove = smoothstep(.095 + soft, .095, abs(d)), line = smoothstep(.05 + soft, .05 - soft, abs(d));
+    float glow = exp(-max(d, 0.) * 7.) * smoothstep(-.12, 0., d) * smoothstep(${reach}, ${half}, d);
+    float ripple = smoothstep(.07, 0., abs(d - uWave * ${away})) * sin(3.1416 * min(uWave * 1.15, 1.));
+    vec3 light = mix(vec3(.40, .22, .86), vec3(.78, .82, 1.), clamp(uLit, 0., 1.));
+    vec4 c = vec4(vec3(.36, .16, .80), 1.) * clamp(glow * .75 * uLit + ripple * .75, 0., .85);
+    c = mix(c, vec4(.02, .015, .05, 1.), groove * min(uLit * 3., 1.));
+    c = mix(c, vec4(light, 1.), line * min(uLit * 1.6, 1.));
+    gl_FragColor = c;
+}`, { extra, transparent: true, depthWrite: false, depthTest: !over, blending: CustomBlending, blendEquation: AddEquation, blendSrc: OneFactor, blendDst: OneMinusSrcAlphaFactor });
+    return { material: m, uniforms: m.uniforms };
 }
 
 /** A lit display behind glass. */
