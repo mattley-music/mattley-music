@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MATTLEY</title>
+<meta name="description" content="Dates, music, contact.">
+<link rel="canonical" href="https://mattleymusic.de/">
+<!-- What messengers and social networks show when somebody shares the link -->
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mattleymusic.de/">
+<meta property="og:title" content="MATTLEY">
+<meta property="og:description" content="Dates, music, contact.">
+<meta property="og:image" content="https://mattleymusic.de/preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The MATTLEY logo in liquid chrome">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.ico?v=e00f2dd4" sizes="16x16 32x32 48x48">
+<link rel="icon" href="icon.png?v=f7347a3e" type="image/png" sizes="96x96">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=4c989d08">
+<meta name="theme-color" content="#000000">
+<link rel="preload" as="image" href="media/logo-tall.webp" media="(max-aspect-ratio:1/1)" fetchpriority="high">
+<link rel="preload" as="image" href="media/logo-wide.webp" media="(min-aspect-ratio:1001/1000)" fetchpriority="high">
+<link rel="modulepreload" href="page.js?v=b04bc0b0">
+<style>
+@font-face{font-family:Poppins;font-weight:600;font-display:swap;src:url("media/poppins.woff") format("woff")}
+@font-face{font-family:Poppins;font-weight:400;font-display:swap;src:url("media/poppins-text.woff") format("woff")}
+body{margin:0;background:#000}
+.hero{position:relative;height:100vh;height:100svh;overflow:hidden}
+/* The clips are only 256x144: enlarging them without smoothing gives the pixel look for free */
+.lofi{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:70% 50%;image-rendering:pixelated}
+.lofi[hidden]{display:none!important}
+/* Keeps what lies on top readable, and keeps the club lights in the clips below the limit for safe flashing */
+.shade{position:absolute;inset:0;background:linear-gradient(#0000 62%,#000),#08080a8c}
+/* A still picture of the logo stands there at once. The live one takes over in the same pose. */
+.hero .logo{position:absolute;inset:0}
+.hero .logo::before,.social a::before{content:"";position:absolute;inset:0;transition:visibility 0s .4s}
+.hero .logo::before{background:url("media/logo-wide.webp") center/contain no-repeat}
+.hero .logo canvas{position:relative;display:block;cursor:grab;opacity:0;transition:opacity .4s}
+.hero.is-ready .logo canvas{opacity:1}
+.hero.is-ready .logo::before,.hero.is-ready .social a::before{visibility:hidden}
+.hero .logo canvas:active{cursor:grabbing}
+.hero.is-static .logo canvas{display:none}
+/* On wide screens top right, on upright ones below the logo, where a thumb reaches them */
+.social{position:absolute;top:clamp(20px,2.8vw,44px);right:clamp(20px,3.2vw,56px);display:flex;gap:clamp(16px,1.7vw,30px)}
+.social a{position:relative;display:block;width:clamp(44px,3.7vw,62px);aspect-ratio:1;border-radius:30%;-webkit-tap-highlight-color:transparent}
+.social a:focus-visible{outline:3px solid #C08AE7;outline-offset:7px}
+/* Each icon has space around it in the picture: 38 units for an icon of 24 */
+.social a::before{inset:-29.167%;background:url("media/social.webp") 0/400% 100%}
+.social a:nth-child(2)::before{background-position-x:33.333%}
+.social a:nth-child(3)::before{background-position-x:66.667%}
+.social a:nth-child(4)::before{background-position-x:100%}
+.social svg{display:none}
+@media (max-aspect-ratio:1/1){
+.hero .logo::before{background-image:url("media/logo-tall.webp")}
+.social{top:auto;bottom:clamp(40px,9svh,96px);left:0;right:0;justify-content:center;gap:clamp(20px,6.5vw,44px)}
+.social a{width:clamp(46px,13vw,74px)}
+}
+.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.stage canvas{display:block}
+
+.dates{background:#000;color:#fff;font:600 17px/1.45 Poppins,system-ui,sans-serif}
+.dates .stage{position:relative;height:auto;overflow:hidden;min-height:78svh;display:grid;align-items:center}
+.dates canvas{position:absolute;inset:0;pointer-events:none}
+.dates h2{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.dates-list{position:relative;list-style:none;margin:0;padding:14vh clamp(20px,6vw,110px)}
+/* The city is the loud part, everything else stays small beside it */
+.date{display:grid;grid-template-columns:clamp(84px,9vw,140px) minmax(0,1fr) minmax(0,17em) 6em;align-items:center;column-gap:clamp(16px,2.6vw,44px);padding:clamp(10px,1.5vw,26px) 0;color:#8d8c96;transition:color .35s}
+.date.is-lit{color:#fff}
+.date-when span,.date-venue,.date-name,.date-set{display:block}
+/* No line break between the two times, and digits of equal width so that several dates line up */
+.date-set{white-space:nowrap;font-variant-numeric:tabular-nums}
+.date-city{margin:0;font-size:clamp(56px,7.9vw,146px);line-height:1.3;font-weight:600;letter-spacing:.07em;margin-right:-.07em;text-transform:uppercase;white-space:nowrap;min-width:0}
+.is-chrome .date-city{color:transparent}
+.date-what{margin:0}
+.date a{color:inherit;text-decoration:none}
+.date a.date-venue:hover{color:#C08AE7}
+.date-ticket{justify-self:end;padding:.5em 0;text-decoration:underline!important;text-decoration-thickness:2px;text-underline-offset:.35em}
+.date-ticket:hover{color:#C08AE7!important}
+.date a:focus-visible{outline:3px solid #C08AE7;outline-offset:4px;border-radius:4px}
+.date.is-empty{grid-template-columns:auto 1fr}
+.date.is-bare .date-city{grid-column:2/4}
+.date.is-bare .date-city:last-child{grid-column:2/-1}
+@media (max-width:820px){
+.dates{font-size:16px}
+.date,.date.is-empty{grid-template-columns:minmax(0,1fr) auto;row-gap:2px;padding:20px 0}
+.date-when{grid-column:1/-1}
+.date-when span{display:inline}
+.date-city,.date.is-bare .date-city,.date.is-bare .date-city:last-child{grid-column:1/-1;font-size:clamp(44px,14.4vw,118px)}
+.is-bare .date-ticket{justify-self:start}
+}
+/* No 3D available: the cities in plain white */
+.dates.is-static .date{color:#fff}
+.dates.is-static .date-city{font-size:clamp(34px,4.6vw,90px);white-space:normal;overflow-wrap:anywhere}
+
+/* The height sets how much scrolling the assembly takes: everything above 100vh */
+.discman{position:relative;height:200vh;background:#000;color:#fff}
+/* The clip lies behind the 3D picture and fades into the black sections above and below */
+/* Phones hide their address bar while scrolling, which makes the screen taller. The player must still fill it then. */
+.discman .stage{height:100lvh;isolation:isolate}
+/* The open lid stands out above the section, over the black below the dates. Older browsers cut it off there. */
+.discman .stage{overflow:clip visible}
+.discman .stage>canvas:not(.lofi){position:absolute;left:0;pointer-events:none}
+.discman .lofi,.discman .shade{z-index:-1}
+.discman .lofi{object-position:35% 50%}
+/* A little larger than the clip, whose edge would show as a thin line between two pixels */
+.discman .shade{inset:-2px 0;background:linear-gradient(#000 2px,#0000 24% 74%,#000 calc(100% - 2px)),#08080a7a}
+/* Always exactly as large as the disc on screen: --disc is its diameter, --hub that of the hole and clear plastic in the middle */
+.disc-content{position:absolute;width:var(--disc);height:var(--disc);transform:translate(-50%,-50%);border-radius:50%;opacity:0;transition:opacity .5s}
+.disc-content.is-on{opacity:1}
+.disc-ring{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.disc-ring a,.disc-seek{pointer-events:stroke;cursor:pointer}
+.disc-seek{touch-action:pan-y;outline:none;-webkit-tap-highlight-color:transparent}
+.disc-seek:focus-visible{stroke:#C08AE740}
+.disc-ring a:focus-visible{outline:none}
+.disc-ring a:focus-visible circle{stroke:#C08AE740}
+/* SoundCloud's own player: works unseen, and steps forward only where a browser insists on a tap inside it */
+.disc-soundcloud{position:absolute;left:50%;top:50%;width:min(92%,420px);height:166px;transform:translate(-50%,-50%);opacity:0;pointer-events:none;z-index:1}
+.disc-soundcloud.is-needed{opacity:1;pointer-events:auto}
+.disc-soundcloud iframe{width:100%;height:100%;border:0}
+.disc-back,.disc-play,.disc-next,.digicam-back,.digicam-next{position:absolute;transform:translate(-50%,-50%);padding:0;border:0;background:none;border-radius:50%;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.stage button:disabled{visibility:hidden}
+.stage button:focus-visible,.disc-mini:focus-visible{outline:3px solid #C08AE7}
+/* Stays in the corner while music plays and the player is out of view. Its metal is a picture of the real play key. */
+.disc-mini{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));z-index:5;width:60px;height:60px;padding:0;border:0;border-radius:50%;background:#aaa center/100%;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.disc-mini[hidden]{display:none}
+.disc-mini::before{content:"";position:absolute;inset:0;margin:auto;width:20px;height:22px;background:#04030a;clip-path:polygon(12% 0,100% 50%,12% 100%)}
+.disc-mini.is-playing::before{clip-path:polygon(0 0,34% 0,34% 100%,66% 100%,66% 0,100% 0,100% 100%,0 100%)}
+@media (prefers-reduced-motion:reduce){.discman{height:100lvh}}
+/* No 3D available: the link to the track on a plain dark disc */
+.discman.is-static{height:100lvh}
+.is-static .disc-content{--disc:min(84vw,70vh);--hub:calc(var(--disc)*.38);left:50%;top:50%;opacity:1;background:radial-gradient(#000 19%,#1b1a21 19.5%)}
+.is-static .disc-track{position:absolute;left:12%;right:12%;top:20%;color:#fff;text-align:center;font:600 16px/1.4 Poppins,system-ui,sans-serif}
+.disc-track::before{content:"Listen on SoundCloud: " attr(data-by) " – "}
+
+.digicam{position:relative;height:160vh;background:#000;color:#fff}
+/* The list feeds the display and is read out by screen readers */
+.digicam-photos,.digicam-status{position:absolute;width:1px;height:1px;margin:0;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.digicam{height:100svh}}
+/* No 3D available: the pictures as a plain strip */
+.digicam.is-static{height:auto}
+.digicam.is-static .stage{position:static;height:auto}
+.digicam.is-static button{display:none}
+.digicam.is-static .digicam-photos{position:static;width:auto;height:auto;clip-path:none;display:flex;gap:12px;padding:24px;overflow-x:auto;list-style:none}
+.digicam.is-static .digicam-photos li{flex:0 0 min(80vw,480px);aspect-ratio:4/3;background:linear-gradient(120deg,#d8d8de,#1b1b20)}
+.digicam.is-static .digicam-photos img{width:100%;height:100%;object-fit:cover}
+
+/* What SoundCloud receives, readable before the first press of play. Beside the player on wide screens, below it on upright ones. */
+.disc-note{position:absolute;left:clamp(16px,2.4vw,40px);bottom:calc(clamp(16px,2.4vw,40px) + var(--bar));--bar:calc(100lvh - 100svh);width:clamp(190px,50vw - 38svh - 60px,310px);opacity:0;transition:opacity .5s;font:400 14px/1.5 Poppins,system-ui,sans-serif;color:#d5d4dc}
+.disc-note.is-on{opacity:1}
+.disc-note p{margin:0;padding:10px 16px;border-radius:18px;background:#000000b8}
+.disc-note a,.disc-note button{padding:0;border:0;background:none;font:inherit;color:#fff;text-decoration:underline;text-underline-offset:.25em;cursor:pointer}
+.disc-note a:hover,.disc-note button:hover{color:#C08AE7}
+.disc-note a:focus-visible,.stage .disc-note button:focus-visible{outline:3px solid #C08AE7;outline-offset:3px;border-radius:4px}
+@media (max-aspect-ratio:1/1){.disc-note{left:16px;right:16px;top:0;bottom:auto;padding-bottom:var(--bar);width:auto;max-width:460px;margin:auto;text-align:center}}
+.is-static .disc-note{display:none}
+
+/* The end of the page: a flip phone with the contact details, and the legal pages */
+.flipphone{position:relative;height:150vh;background:#000;color:#fff;font:600 17px/1.5 Poppins,system-ui,sans-serif}
+.flipphone a{color:#fff}
+/* The clip lies behind the 3D picture. It is moved to the left, so that MATTLEY stands beside the phone and not behind it. */
+.flipphone .stage{isolation:isolate}
+.flipphone .lofi,.flipphone .shade{z-index:-1}
+.flipphone .lofi{left:auto;right:0;width:132%;object-position:100% 50%}
+.flipphone .shade{background:linear-gradient(#000,#0000 24% 68%,#000),#08080a7a}
+@media (max-aspect-ratio:1/1){.flipphone .lofi{width:100%;object-position:42% 50%}}
+.flipphone a:focus-visible{outline:3px solid #C08AE7;outline-offset:3px;border-radius:8px}
+.phone-key-mail,.phone-key-insta{position:absolute;transform:translate(-50%,-50%);border-radius:50%;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.phone-card{font-style:normal}
+.phone-card h2{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* The display shows them. The real text lies on it unseen, so it can be tapped, selected and read out. */
+.flipphone:not(.is-static) .phone-card a{position:absolute;box-sizing:border-box;display:flex;align-items:flex-end;overflow:hidden;color:transparent;text-decoration:none;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.flipphone:not(.is-static,.is-open) :is(.phone-card a,.phone-key-mail,.phone-key-insta){visibility:hidden}
+.legal{position:absolute;left:clamp(12px,3.2vw,56px);bottom:max(clamp(10px,2.4vw,36px),env(safe-area-inset-bottom));display:flex;gap:8px 24px;font-size:15px}
+.legal a{padding:10px 4px;color:#d5d4dc;text-decoration:none}
+.legal a:hover{color:#C08AE7}
+@media (prefers-reduced-motion:reduce){.flipphone{height:100svh}}
+/* No 3D available: the contact details as plain text */
+.flipphone.is-static{height:auto}
+.flipphone.is-static .stage{position:relative;height:auto;padding:14vh clamp(16px,6vw,110px) 120px}
+.flipphone.is-static .phone-card h2{position:static;width:auto;height:auto;clip-path:none;font-size:clamp(34px,5.6vw,80px)}
+.flipphone.is-static .phone-card a{display:block;width:fit-content;padding:8px 0;font-size:20px}
+
+</style>
+</head>
+<body>
+<header class="hero">
+  <video class="lofi" poster="media/poster.jpg" muted loop playsinline preload="none" aria-hidden="true">
+    <source src="media/background.webm" type='video/webm; codecs="av01.0.00M.08"'>
+    <source src="media/background.mp4" type="video/mp4">
+  </video>
+  <div class="shade"></div>
+  <div class="logo"><canvas aria-label="MATTLEY logo with a spinning platter" role="img"></canvas></div>
+  <!-- The svg paths give the 3D shapes. Paths with the class "cut" are holes. After a change, run prepare-stills.mjs. -->
+  <nav class="social" aria-label="MATTLEY on other platforms">
+    <a href="https://www.instagram.com/mattleymusic/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><path stroke-width="2.6" d="M8 2.6h8a5.4 5.4 0 0 1 5.4 5.4v8a5.4 5.4 0 0 1-5.4 5.4H8A5.4 5.4 0 0 1 2.6 16V8A5.4 5.4 0 0 1 8 2.6z"/><path stroke-width="2.3" d="M15.5 12a3.5 3.5 0 1 1-7 0a3.5 3.5 0 1 1 7 0z"/><path stroke-width="2.3" d="M16.95 7.05h.01"/></svg></a>
+    <a href="https://soundcloud.com/mattleydj" target="_blank" rel="noopener" aria-label="SoundCloud"><svg viewBox="0 0 24 24" aria-hidden="true"><path stroke-width="1.6" d="M-.6 14v3.4M2.4 11.9v6.2M5.4 9.5v8.6M8.4 7.4v10.7"/><path d="M11.1 18.9V5.5A6.6 6.6 0 0 1 20.1 10.3A4.35 4.35 0 1 1 20.5 18.9z"/></svg></a>
+    <a href="https://www.youtube.com/channel/UCg3I-WMBf9B-esRndLKx17g" target="_blank" rel="noopener" aria-label="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 4h13A5 5 0 0 1 23.5 9v6a5 5 0 0 1-5 5h-13A5 5 0 0 1 .5 15V9A5 5 0 0 1 5.5 4z"/><path class="cut" d="M9.3 7.6v8.8l7.6-4.4z"/></svg></a>
+    <!-- The playlist "Dance Favs (by MATTLEY)" -->
+    <a href="https://open.spotify.com/playlist/701roJgWElkZGGS5uAeFfo" target="_blank" rel="noopener" aria-label="Spotify"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.3 12a11.3 11.3 0 1 1-22.6 0a11.3 11.3 0 1 1 22.6 0z"/><path class="cut" stroke-width="2.3" d="M5.6 8.6Q12.4 6.5 18.7 9.9"/><path class="cut" stroke-width="2" d="M6.3 12.6Q12.2 10.9 17.4 13.7"/><path class="cut" stroke-width="1.7" d="M6.9 16.2Q11.9 14.9 16.1 17.1"/></svg></a>
+  </nav>
+</header>
+<!-- data-src: the dates from the Google Calendar, saved by npm run dates when the site is built, and by scripts/get-events.js every night after that. -->
+<section class="dates" data-src="media/dates.json" data-lang="en-GB" aria-labelledby="dates-title">
+  <div class="stage">
+    <h2 id="dates-title">Upcoming dates</h2>
+    <ol class="dates-list"></ol>
+  </div>
+</section>
+<section class="discman">
+  <div class="stage">
+    <video class="lofi" poster="media/crowd-poster.jpg" muted loop playsinline preload="none" aria-hidden="true">
+      <source src="media/crowd.webm" type='video/webm; codecs="av01.0.00M.08"'>
+      <source src="media/crowd.mp4" type="video/mp4">
+    </video>
+    <div class="shade"></div>
+    <button class="disc-back" type="button" aria-describedby="disc-note" aria-label="Back 30 seconds" disabled></button>
+    <button class="disc-play" type="button" aria-describedby="disc-note" aria-label="Play" disabled></button>
+    <button class="disc-next" type="button" aria-describedby="disc-note" aria-label="Forward 30 seconds" disabled></button>
+    <div class="disc-content" inert>
+      <!-- The track in the player. For another one, change the link, its text and data-by, the name on SoundCloud.
+           data-wave is its waveform, 180 steps of two digits. Without it, the ring only fills once the track plays. -->
+      <a class="disc-track" href="https://soundcloud.com/mattleydj/trance-bounce-live-set-oct" data-by="mattleymusic" data-wave="468576716276808350517681818591699088688070608166847491818584918670828490919078906881878777668883767892879081805285804775797489858188528282698183747881847762847487906488898668887083848689905190879073569186779188858178788173808385896545739262878973858756867679817583727285828671858172887773908477918391766686908989776874766882825992666790755055606593915761747635" target="_blank" rel="noopener">Trance &amp; Bounce Live Set | Oct 2026 | @UNTD – Roxy Ulm</a>
+      <div class="disc-soundcloud"></div>
+    </div>
+    <!-- Starting the track is the visitor's consent to load SoundCloud (§ 25 TDDDG, Art. 6 (1) a GDPR), so this has to be readable before
+         they do, and disconnecting has to be just as easy. Keep it in step with src/datenschutz.html. -->
+    <div class="disc-note" id="disc-note" inert>
+      <p class="disc-ask">Pressing play loads SoundCloud. You agree that it receives your IP address and may set cookies, also for ads. <a href="datenschutz.html#soundcloud">Privacy</a></p>
+      <p class="disc-connected" hidden>Connected to SoundCloud. <button type="button">Disconnect</button> <a href="datenschutz.html#soundcloud">Privacy</a></p>
+    </div>
+  </div>
+  <button class="disc-mini" type="button" aria-label="Play" hidden></button>
+</section>
+<section class="digicam" aria-label="Pictures">
+  <div class="stage">
+    <button class="digicam-back" type="button" aria-label="Previous picture" disabled></button>
+    <button class="digicam-next" type="button" aria-label="Next picture" disabled></button>
+    <!-- One entry per picture, made with prepare-photos.sh. An empty <li></li> shows a blank. -->
+    <ol class="digicam-photos">
+      <li><img src="media/pointing.webp" alt="An arm pointing across the decks towards the crowd" width="960" height="720" loading="lazy"></li>
+      <li><img src="media/smoke.webp" alt="MATTLEY at the decks, light falling through smoke" width="960" height="720" loading="lazy"></li>
+      <li><img src="media/looking-up.webp" alt="MATTLEY smiling into the camera while mixing" width="960" height="720" loading="lazy"></li>
+      <li><img src="media/open-air.webp" alt="An open-air stage with light tubes set out like sun rays, the crowd in front" width="960" height="720" loading="lazy"></li>
+      <li><img src="media/crowd-lights.webp" alt="A dark room, the crowd in front of two light tubes" width="960" height="720" loading="lazy"></li>
+      <li><img src="media/portrait.webp" alt="Portrait of MATTLEY in a white T-shirt" width="960" height="720" loading="lazy"></li>
+    </ol>
+    <p class="digicam-status" role="status"></p>
+  </div>
+</section>
+<footer class="flipphone">
+  <div class="stage">
+    <video class="lofi" poster="media/phone-poster.jpg" muted loop playsinline preload="none" aria-hidden="true">
+      <source src="media/phone.webm" type='video/webm; codecs="av01.0.00M.08"'>
+      <source src="media/phone.mp4" type="video/mp4">
+    </video>
+    <div class="shade"></div>
+    <!-- The keys. The same two links stand on the display as text, so screen readers and the Tab key skip these. -->
+    <a class="phone-key-mail" href="mailto:contact@mattleymusic.de" tabindex="-1" aria-hidden="true"></a>
+    <a class="phone-key-insta" href="https://www.instagram.com/mattleymusic/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"></a>
+    <address class="phone-card">
+      <h2>Contact</h2>
+      <a class="phone-mail" href="mailto:contact@mattleymusic.de" data-label="Mail">contact@mattleymusic.de</a>
+      <a class="phone-insta" href="https://www.instagram.com/mattleymusic/" target="_blank" rel="noopener" data-label="Instagram">@mattleymusic</a>
+    </address>
+    <nav class="legal" aria-label="Legal">
+      <a href="impressum.html" hreflang="de">Impressum</a>
+      <a href="datenschutz.html" hreflang="de">Datenschutz</a>
+    </nav>
+  </div>
+</footer>
+<script type="module" src="page.js?v=b04bc0b0"></script>
+</body>
+</html>
