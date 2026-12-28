@@ -1,0 +1,48 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Spotify cover</title>
+<style>body{margin:0;background:#000}canvas{display:block}</style><canvas id="out" width="3000" height="3000"></canvas>
+<script>
+const SIZE = 3000, WIDTH = 2280;
+const out = document.getElementById("out").getContext("2d");
+
+function platter() {
+    const units = 100, w = 4800, h = 2640; // drawn at double size, then scaled down for clean edges
+    const c = Object.assign(document.createElement("canvas"), { width: w, height: h });
+    const gl = c.getContext("webgl2", { alpha: true, preserveDrawingBuffer: true });
+    const p = gl.createProgram();
+    for (const [type, src] of [[gl.VERTEX_SHADER, "#version 300 es\nin vec2 position;void main(){gl_Position=vec4(position,0.,1.);}"], [gl.FRAGMENT_SHADER, "#version 300 es\nprecision highp float;\nprecision highp sampler2D;\nuniform vec2 uSize, uField;\nuniform vec3 uWord, uDisc;     // xy position, z scale\nuniform vec3 uTint;\nuniform float uExtras, uMelt, uSlant;\nuniform mat3 uTurn;            // the platter's rotation\nuniform float uDist, uTime, uDiscAt, uHasVideo;\nuniform sampler2D uLetters, uVideo;\nout vec4 color;\n\nconst float TAN = 0.140541, TUBE = 1.95;\nconst float OUTER = 46.840, INNER = 11.360, CUT = -3.741, AXIS = 21.550;\n\n// One wave runs through the whole logo: a long swell and a shorter one following it. x counts from the word's middle.\nfloat swellY(float x) { return 0.; }\nfloat swellZ(float x) { return 0.; }\n\nfloat word(vec3 p) {\n    p.y += swellY(p.x);\n    p.x += .5 * sin(p.y * .16 + p.x * .03 + uTime * .9);\n    p.z += swellZ(p.x);\n    float d = texture(uLetters, vec2(p.x, -p.y) / uField + .5).r;\n    return length(vec2(max(d + TUBE, 0.), p.z)) - TUBE;\n}\n\n// Like max(), but melts the corner where both meet\nfloat smax(float a, float b, float k) {\n    float h = max(k - abs(a - b), 0.) / k;\n    return max(a, b) + h * h * k * .25;\n}\n\nfloat disc(vec3 p) {\n    // The wave that leaves the Y arrives here next. It passes through the room, not through the turning platter.\n    vec3 q = p * uTurn;\n    float x = q.x * uDisc.z + uDiscAt;\n    q.y += swellY(x) / uDisc.z;\n    \n    q.z += .55 * swellZ(x) / uDisc.z;\n    p = uTurn * q;\n    p.x += AXIS;\n    // The outline also drifts a little by itself, enough to feel liquid and still be the logo\n    \n    float r = length(p.xy);\n    float d = smax(smax(r - OUTER, INNER - r, 2.), CUT - p.x, 6.);\n    // Slow swells wander over the domed face and bend the reflections\n    float swell = sin(p.x * .13 + p.y * .07 - uTime * .9) + sin(p.y * .15 - p.x * .05 + uTime * .7);\n    float thick = 3.2 + 0. + 0. * swell * smoothstep(1., 9., -d);\n    float rim = max(d + 6., 0.) / 6.;\n    if (uMelt > 0.) rim = pow(max(d + 8., 0.) / 8., 1.5);\n    return (length(vec2(rim, p.z / thick)) - 1.) * 3.;\n}\n\nfloat map(vec3 p, bool isWord) { return isWord ? word(p) : disc(p); }\n\nvec3 normalAt(vec3 p, bool isWord) {\n    vec2 e = vec2(.12, -.12);\n    return normalize(e.xyy * map(p + e.xyy, isWord) + e.yyx * map(p + e.yyx, isWord)\n        + e.yxy * map(p + e.yxy, isWord) + e.xxx * map(p + e.xxx, isWord));\n}\n\nfloat club(vec3 r) { return texture(uVideo, vec2(.5 + r.x * .45, .5 + r.y * .45)).r * uHasVideo; }\n\n// What the chrome sees: a dark room with one big soft light above, a floor glow, and the club itself\nfloat room(vec3 r) {\n    float y = r.y + .06 * sin(r.x * 3. + uTime * .4);\n    float light = 1.7 * smoothstep(.16, .30, y) * (1. - .7 * smoothstep(.40, .95, y));\n    light += .7 * smoothstep(-.20, -.60, y);\n    light += 1.3 * smoothstep(.20, .04, abs(r.x + .52)) + .5 * smoothstep(.22, .0, abs(r.x - .66));\n    return .11 + light + 1.9 * club(r) * club(r);\n}\n\n// The platter is one big calm mirror, so it gets the classic chrome view: bright sky, hard dark horizon, lit floor\nfloat horizon(vec3 r) {\n    float y = r.y - .10 * r.x * r.x + .06;\n    float light = (.05 + 1.75 * pow(smoothstep(.52, .03, y), 1.25) + 1.5 * smoothstep(.60, .70, y) * smoothstep(.97, .80, y)) * smoothstep(.0, .045, y);\n    light += (.012 + 1.15 * pow(smoothstep(-.10, -.50, y), 1.4) * smoothstep(-.74, -.56, y) + 1.1 * smoothstep(-.80, -.88, y) * smoothstep(-1., -.93, y)) * smoothstep(.045, .0, y);\n    light += uExtras * (.55 * smoothstep(.07, .02, abs(r.x + .36 + .25 * y)) + .3 * smoothstep(.03, .01, abs(r.x + .24 + .25 * y)));\n    if (uMelt > 0.) {\n        y += uSlant * r.x;\n        float sky = .05 + 1.75 * pow(smoothstep(.52, .03, y), 1.25) + 1.5 * smoothstep(.58, .70, y) * smoothstep(.97, .80, y);\n        float ground = .012 + 1.15 * pow(smoothstep(-.10, -.50, y), 1.4) * smoothstep(-.74, -.56, y) + 1.1 * smoothstep(-.80, -.88, y) * smoothstep(-1., -.93, y);\n        light = mix(ground, sky, pow(smoothstep(-uMelt, uMelt, y), 1.6)) * (1. - 1.2 * uSlant * r.x);\n    }\n    return .02 + light + .7 * club(r) * club(r);\n}\n\n// Where a coloured club light shines in from below, just under the horizon\nfloat lamp(vec3 r, bool isWord) {\n    float y = r.y - .10 * r.x * r.x + .06;\n    float low = isWord ? smoothstep(.02, -.30, y) * smoothstep(-1.0, -.45, y) : smoothstep(.02, -.12, y) * smoothstep(-.50, -.14, y);\n    return low * .85;\n}\n\nvec3 shade(vec3 n, vec3 rd, bool isWord) {\n    vec3 r = reflect(rd, n);\n    float edge = pow(1. - max(dot(n, -rd), 0.), 4.);\n    // The faintest cold and warm split on hard reflections, as in real polished metal\n    vec3 c;\n    if (isWord) {\n        vec3 shift = vec3(.007, .007, 0.);\n        c = vec3(room(normalize(r + shift)), room(r), room(normalize(r - shift)));\n    } else {\n        vec3 shift = vec3(.003, .003, 0.);\n        c = vec3(horizon(normalize(r - shift)), horizon(r), horizon(normalize(r + shift)));\n    }\n    c = c * vec3(.955, .97, 1.) + edge * .12;\n    float glow = lamp(r, isWord) * uExtras;\n    vec3 metal = pow(1. - exp(-1.45 * c * (1. - .5 * glow)), vec3(.92));\n    return metal + uTint * glow * (1. - metal);\n}\n\n// Walks a ray through the box around one part. \"turn\" is that part's rotation: the part turns, the room stays still.\nvec4 trace(vec3 ro, vec3 rd, mat3 turn, vec3 box, float pixel, bool isWord) {\n    vec3 o = turn * ro, d = turn * rd, inv = 1. / d;\n    vec3 a = (-box - o) * inv, b = (box - o) * inv, lo = min(a, b), hi = max(a, b);\n    float t = max(max(lo.x, lo.y), lo.z), end = min(min(hi.x, hi.y), hi.z);\n    if (t > end) return vec4(0.);\n    float best = 1e3, bestT = t;\n    for (int i = 0; i < 56 && t < end; i++) {\n        float f = map(o + d * t, isWord);\n        if (f < best) { best = f; bestT = t; }\n        if (f < .01) break;\n        t += f * .8;\n    }\n    // Fade by how closely the ray missed: smooth outlines without extra samples\n    float cover = 1. - smoothstep(0., pixel * 1.2, best - .01);\n    if (cover <= 0.) return vec4(0.);\n    vec3 p = o + d * bestT, n = normalAt(p, isWord);\n    // Shade the platter's face as if it bulged like a droplet, so every angle shows sky, horizon and floor\n    if (!isWord) n = normalize(n + vec3(p.xy * vec2(.0125, .0045), 0.) * abs(n.z));\n    return vec4(shade(n * turn, rd, isWord), 1.) * cover;\n}\n\nvoid main() {\n    vec3 rd = normalize(vec3((gl_FragCoord.xy * 2. - uSize) / uSize.y * TAN, -1.));\n    vec3 ro = vec3(0., 0., uDist);\n    float pixel = 2. * TAN * uDist / uSize.y;\n    vec4 word = trace((ro - vec3(uWord.xy, 0.)) / uWord.z, rd, mat3(1.), vec3(uField * .5 - 1., 7.2), pixel / uWord.z, true);\n    vec4 disc = trace((ro - vec3(uDisc.xy, 0.)) / uDisc.z, rd, uTurn, vec3(31., 53., 10.), pixel / uDisc.z, false);\n    color = disc;\n}"]]) {
+        const s = gl.createShader(type);
+        gl.shaderSource(s, src); gl.compileShader(s);
+        if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+        gl.attachShader(p, s);
+    }
+    gl.bindAttribLocation(p, 0, "position"); gl.linkProgram(p); gl.useProgram(p);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    const u = (n) => gl.getUniformLocation(p, n);
+    gl.viewport(0, 0, w, h);
+    gl.uniform2f(u("uSize"), w, h);
+    gl.uniform2f(u("uField"), 2, 2);
+    gl.uniform3f(u("uWord"), 9999, 0, 1);
+    gl.uniform3f(u("uDisc"), 0, 0, 1);
+    gl.uniform1f(u("uExtras"), location.hash ? 0 : 1);
+    const [, melt = 0, slant = 0] = location.hash.split(",");
+    gl.uniform1f(u("uMelt"), +melt);
+    gl.uniform1f(u("uSlant"), +slant);
+    gl.uniform3f(u("uTint"), 0x78 / 255, 0x33 / 255, 0xba / 255);
+    gl.uniform1f(u("uDist"), (units * h) / w / 2 / 0.14054083470239145);
+    // Turned a quarter: the cut edge becomes the bottom
+    gl.uniformMatrix3fv(u("uTurn"), false, [0, -1, 0, 1, 0, 0, 0, 0, 1]);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    return c;
+}
+
+const sun = platter();
+const scale = WIDTH / 93.68;                       // cover pixels per logo unit
+const w = 100 * scale, h = w * (sun.height / sun.width);
+out.fillStyle = "#000";
+out.fillRect(0, 0, SIZE, SIZE);
+out.imageSmoothingQuality = "high";
+out.drawImage(sun, (SIZE - w) / 2, (SIZE - h) / 2, w, h);
+document.title = "ready";
+</script>

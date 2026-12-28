@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MATTLEY 3D logo</title>
+<style>
+html,body{height:100%;margin:0;background:#0b0b0c;overflow:hidden}
+main{position:relative;height:100dvh}
+/* The clip is only 256x144: enlarging it without smoothing gives the pixel look for free */
+video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:70% 50%;image-rendering:pixelated}
+/* Keeps the logo readable, and keeps the club lights in the clip below the limit for safe flashing */
+.shade{position:absolute;inset:0;background:#08080a8c}
+.stage{position:absolute;inset:0}
+canvas{display:block;cursor:grab}
+canvas:active{cursor:grabbing}
+</style>
+</head>
+<body>
+<main>
+  <video poster="media/poster.jpg" muted loop playsinline preload="auto" aria-hidden="true">
+    <source src="media/background.webm" type='video/webm; codecs="av01.0.00M.08"'>
+    <source src="media/background.mp4" type="video/mp4">
+  </video>
+  <div class="shade"></div>
+  <div class="stage"><canvas aria-label="MATTLEY logo with a spinning platter" role="img"></canvas></div>
+</main>
+<script type="module">/*BUNDLE*/</script>
+</body>
+</html>

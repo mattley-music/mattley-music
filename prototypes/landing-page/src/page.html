@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MATTLEY landing page</title>
+<!--PRELOAD-->
+<style>
+@font-face{font-family:Poppins;font-weight:600;font-display:swap;src:url("media/poppins.woff") format("woff")}
+@font-face{font-family:Poppins;font-weight:400;font-display:swap;src:url("media/poppins-text.woff") format("woff")}
+body{margin:0;background:#000}
+.hero{position:relative;height:100vh;height:100svh;overflow:hidden}
+/* The clips are only 256x144: enlarging them without smoothing gives the pixel look for free */
+.lofi{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:70% 50%;image-rendering:pixelated}
+.lofi[hidden]{display:none!important}
+/* Keeps what lies on top readable, and keeps the club lights in the clips below the limit for safe flashing */
+.shade{position:absolute;inset:0;background:linear-gradient(#0000 62%,#000),#08080a8c}
+.hero .logo{position:absolute;inset:0}
+.hero .logo canvas{display:block;cursor:grab;opacity:0;transition:opacity .7s}
+.hero.is-ready .logo canvas{opacity:1}
+.hero .logo canvas:active{cursor:grabbing}
+/* On wide screens top right, on upright ones below the logo, where a thumb reaches them */
+.social{position:absolute;top:clamp(20px,2.8vw,44px);right:clamp(20px,3.2vw,56px);display:flex;gap:clamp(16px,1.7vw,30px)}
+.social a{display:block;width:clamp(44px,3.7vw,62px);aspect-ratio:1;border-radius:30%;-webkit-tap-highlight-color:transparent}
+.social a:focus-visible{outline:3px solid #C08AE7;outline-offset:7px}
+.social svg{display:block;width:100%;height:100%;overflow:visible;fill:#e9e9ee;stroke-linecap:round;stroke-linejoin:round;transition:opacity .7s}
+.social [stroke-width]{fill:none;stroke:#e9e9ee}
+.social .cut{fill:#0b0b0d}
+.social .cut[stroke-width]{fill:none;stroke:#0b0b0d}
+/* Flat until the 3D picture is ready to show them */
+.hero.is-ready:not(.is-static) .is-chrome svg{opacity:0}
+@media (max-aspect-ratio:1/1){
+.social{top:auto;bottom:clamp(40px,9svh,96px);left:0;right:0;justify-content:center;gap:clamp(20px,6.5vw,44px)}
+.social a{width:clamp(46px,13vw,74px)}
+}
+/* No 3D available: the flat logo */
+.hero.is-static .logo{background:url("media/logo.svg") center/min(72vw,640px) no-repeat}
+.hero.is-static .logo canvas{display:none}
+/*CSS*/
+</style>
+</head>
+<body>
+<header class="hero">
+  <video class="lofi" poster="media/poster.jpg" muted loop playsinline preload="auto" aria-hidden="true">
+    <source src="media/background.webm" type='video/webm; codecs="av01.0.00M.08"'>
+    <source src="media/background.mp4" type="video/mp4">
+  </video>
+  <div class="shade"></div>
+  <div class="logo"><canvas aria-label="MATTLEY logo with a spinning platter" role="img"></canvas></div>
+  <!-- The svg paths also give the 3D shapes. Paths with the class "cut" are holes. -->
+  <nav class="social" aria-label="MATTLEY on other platforms">
+    <a href="https://www.instagram.com/mattleymusic/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><path stroke-width="2.6" d="M8 2.6h8a5.4 5.4 0 0 1 5.4 5.4v8a5.4 5.4 0 0 1-5.4 5.4H8A5.4 5.4 0 0 1 2.6 16V8A5.4 5.4 0 0 1 8 2.6z"/><path stroke-width="2.3" d="M15.5 12a3.5 3.5 0 1 1-7 0a3.5 3.5 0 1 1 7 0z"/><path stroke-width="2.3" d="M16.95 7.05h.01"/></svg></a>
+    <a href="https://soundcloud.com/mattleydj" target="_blank" rel="noopener" aria-label="SoundCloud"><svg viewBox="0 0 24 24" aria-hidden="true"><path stroke-width="1.6" d="M-.6 14v3.4M2.4 11.9v6.2M5.4 9.5v8.6M8.4 7.4v10.7"/><path d="M11.1 18.9V5.5A6.6 6.6 0 0 1 20.1 10.3A4.35 4.35 0 1 1 20.5 18.9z"/></svg></a>
+    <a href="https://www.youtube.com/channel/UCg3I-WMBf9B-esRndLKx17g" target="_blank" rel="noopener" aria-label="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 4h13A5 5 0 0 1 23.5 9v6a5 5 0 0 1-5 5h-13A5 5 0 0 1 .5 15V9A5 5 0 0 1 5.5 4z"/><path class="cut" d="M9.3 7.6v8.8l7.6-4.4z"/></svg></a>
+    <!-- The playlist "Dance Favs (by MATTLEY)" -->
+    <a href="https://open.spotify.com/playlist/701roJgWElkZGGS5uAeFfo" target="_blank" rel="noopener" aria-label="Spotify"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.3 12a11.3 11.3 0 1 1-22.6 0a11.3 11.3 0 1 1 22.6 0z"/><path class="cut" stroke-width="2.3" d="M5.6 8.6Q12.4 6.5 18.7 9.9"/><path class="cut" stroke-width="2" d="M6.3 12.6Q12.2 10.9 17.4 13.7"/><path class="cut" stroke-width="1.7" d="M6.9 16.2Q11.9 14.9 16.1 17.1"/></svg></a>
+  </nav>
+</header>
+<!-- data-src: the dates from the Google Calendar, saved by scripts/get-events.js. In this draft, npm run dates fetches them. -->
+<section class="dates" data-src="media/dates.json" data-lang="en-GB" aria-labelledby="dates-title">
+  <div class="stage">
+    <h2 id="dates-title">Upcoming dates</h2>
+    <ol class="dates-list"></ol>
+  </div>
+</section>
+<section class="discman">
+  <div class="stage">
+    <video class="lofi" poster="media/crowd-poster.jpg" muted loop playsinline preload="none" aria-hidden="true">
+      <source src="media/crowd.webm" type='video/webm; codecs="av01.0.00M.08"'>
+      <source src="media/crowd.mp4" type="video/mp4">
+    </video>
+    <div class="shade"></div>
+    <button class="disc-back" type="button" aria-describedby="disc-note" aria-label="Back 30 seconds" disabled></button>
+    <button class="disc-play" type="button" aria-describedby="disc-note" aria-label="Play" disabled></button>
+    <button class="disc-next" type="button" aria-describedby="disc-note" aria-label="Forward 30 seconds" disabled></button>
+    <div class="disc-content" inert>
+      <!-- The track in the player. For another one, change the link, its text and data-by, the name on SoundCloud.
+           data-wave is its waveform, 180 steps of two digits. Without it, the ring only fills once the track plays. -->
+      <a class="disc-track" href="https://soundcloud.com/mattleydj/trance-bounce-live-set-oct" data-by="mattleymusic" data-wave="468576716276808350517681818591699088688070608166847491818584918670828490919078906881878777668883767892879081805285804775797489858188528282698183747881847762847487906488898668887083848689905190879073569186779188858178788173808385896545739262878973858756867679817583727285828671858172887773908477918391766686908989776874766882825992666790755055606593915761747635" target="_blank" rel="noopener">Trance &amp; Bounce Live Set | Oct 2026 | @UNTD – Roxy Ulm</a>
+      <div class="disc-soundcloud"></div>
+    </div>
+    <!-- Starting the track is the visitor's consent to load SoundCloud (§ 25 TDDDG, Art. 6 (1) a GDPR), so this has to be readable before
+         they do, and disconnecting has to be just as easy. Keep it in step with src/datenschutz.html. -->
+    <div class="disc-note" id="disc-note" inert>
+      <p class="disc-ask">Pressing play loads SoundCloud. You agree that it receives your IP address and may set cookies, also for ads. <a href="datenschutz.html#soundcloud">Privacy</a></p>
+      <p class="disc-connected" hidden>Connected to SoundCloud. <button type="button">Disconnect</button> <a href="datenschutz.html#soundcloud">Privacy</a></p>
+    </div>
+  </div>
+  <button class="disc-mini" type="button" aria-label="Play" hidden></button>
+</section>
+<section class="digicam" aria-label="Pictures">
+  <div class="stage">
+    <button class="digicam-back" type="button" aria-label="Previous picture" disabled></button>
+    <button class="digicam-next" type="button" aria-label="Next picture" disabled></button>
+    <!-- One entry per picture, made with prepare-photos.sh. An empty <li></li> shows a blank. -->
+    <ol class="digicam-photos">
+      <li><img src="media/laughing.webp" alt="MATTLEY laughing behind the decks, club lights above" width="960" height="720" loading="lazy"></li>
+      <li><img src="media/backlight.webp" alt="MATTLEY from behind at the decks, a bright light ahead" width="960" height="720" loading="lazy"></li>
+      <li><img src="media/pointing.webp" alt="An arm pointing across the decks towards the crowd" width="960" height="720" loading="lazy"></li>
+      <li><img src="media/smoke.webp" alt="MATTLEY at the decks, light falling through smoke" width="960" height="720" loading="lazy"></li>
+      <li><img src="media/from-behind.webp" alt="MATTLEY adjusting the headphones in front of a crowd, seen from behind" width="960" height="720" loading="lazy"></li>
+      <li><img src="media/looking-up.webp" alt="MATTLEY smiling into the camera while mixing" width="960" height="720" loading="lazy"></li>
+      <li><img src="media/open-air.webp" alt="An open-air stage with light tubes set out like sun rays, the crowd in front" width="960" height="720" loading="lazy"></li>
+      <li><img src="media/crowd-lights.webp" alt="A dark room, the crowd in front of two light tubes" width="960" height="720" loading="lazy"></li>
+      <li><img src="media/portrait.webp" alt="Portrait of MATTLEY in a white T-shirt" width="960" height="720" loading="lazy"></li>
+      <li><img src="media/close-up.webp" alt="Close-up of MATTLEY looking down at the decks" width="960" height="720" loading="lazy"></li>
+      <li><img src="media/stage.webp" alt="MATTLEY on stage from behind, spotlights ahead" width="960" height="720" loading="lazy"></li>
+    </ol>
+    <p class="digicam-status" role="status"></p>
+  </div>
+</section>
+<footer class="flipphone">
+  <div class="stage">
+    <video class="lofi" poster="media/phone-poster.jpg" muted loop playsinline preload="none" aria-hidden="true">
+      <source src="media/phone.webm" type='video/webm; codecs="av01.0.00M.08"'>
+      <source src="media/phone.mp4" type="video/mp4">
+    </video>
+    <div class="shade"></div>
+    <!-- The keys. The same two links stand on the display as text, so screen readers and the Tab key skip these. -->
+    <a class="phone-key-mail" href="mailto:contact@mattleymusic.de" tabindex="-1" aria-hidden="true"></a>
+    <a class="phone-key-insta" href="https://www.instagram.com/mattleymusic/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"></a>
+    <address class="phone-card">
+      <h2>Contact</h2>
+      <a class="phone-mail" href="mailto:contact@mattleymusic.de" data-label="Mail">contact@mattleymusic.de</a>
+      <a class="phone-insta" href="https://www.instagram.com/mattleymusic/" target="_blank" rel="noopener" data-label="Instagram">@mattleymusic</a>
+    </address>
+    <nav class="legal" aria-label="Legal">
+      <a href="impressum.html" hreflang="de">Impressum</a>
+      <a href="datenschutz.html" hreflang="de">Datenschutz</a>
+    </nav>
+  </div>
+</footer>
+<!--SCRIPT-->
+</body>
+</html>

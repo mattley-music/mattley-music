@@ -1,0 +1,15 @@
+{
+    "name": "mattley-landing-page",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "dates": "node fetch-dates.mjs",
+    "build": "node build.mjs"
+    },
+    "devDependencies": {
+        "esbuild": "^0.25.0"
+    },
+    "dependencies": {
+        "three": "^0.188.0"
+    }
+}

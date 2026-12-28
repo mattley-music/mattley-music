@@ -53,7 +53,8 @@ jwtClient.authorize(function (err) {
     // Specify parameters for calendar events list request
     const params = {
         calendarId: "99ebfacd872bfe9c5997ca8e697426abc51cd412dfe3c1cfd4cc125dcdbda871@group.calendar.google.com",
-        timeMin: new Date().toISOString(),
+        // From this morning on, whatever time an entry has: that time is for planning, not when the night ends
+        timeMin: `${new Date().toISOString().slice(0, 10)}T00:00:00Z`,
         maxResults: 10,
         singleEvents: true,
         orderBy: "startTime",
@@ -67,26 +68,24 @@ jwtClient.authorize(function (err) {
         }
 
         const events = res.data.items;
-        if (events.length) {
-            console.log("Upcoming events:");
-            const formattedEvents = events.map((event) => {
-                const start = event.start.dateTime || event.start.date;
-                return {
-                    start,
-                    summary: event.summary,
-                    description: event.description || "No notes available",
-                };
-            });
-            // Convert the array of events to JSON
-            const jsonOutput = JSON.stringify(formattedEvents, null, 2);
+        console.log(`Upcoming events: ${events.length}`);
+        const formattedEvents = events.map((event) => {
+            const start = event.start.dateTime || event.start.date;
+            return {
+                start,
+                end: event.end?.dateTime || event.end?.date,
+                summary: event.summary,
+                location: event.location || "",
+                description: event.description || "No notes available",
+            };
+        });
+        // Convert the array of events to JSON
+        const jsonOutput = JSON.stringify(formattedEvents, null, 2);
 
-            // Write the JSON output to a file
-            const targetDir = "../gh-pages/assets/data";
-            if (!fs.existsSync(targetDir)) fs.mkdirSync(targetDir, { recursive: true });
-            fs.writeFileSync(`${targetDir}/upcoming-events.json`, jsonOutput);
-            void pushEventFile();
-        } else {
-            console.log("No upcoming events found.");
-        }
+        // Write the JSON output to a file. An empty list is written too, otherwise the last event would stay online forever.
+        const targetDir = "../gh-pages/assets/data";
+        if (!fs.existsSync(targetDir)) fs.mkdirSync(targetDir, { recursive: true });
+        fs.writeFileSync(`${targetDir}/upcoming-events.json`, jsonOutput);
+        void pushEventFile();
     });
 });
